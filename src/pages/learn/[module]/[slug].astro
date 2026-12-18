@@ -1,0 +1,85 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ConceptDemo from '../../../components/ConceptDemo.astro';
+import ReviewButton from '../../../components/ReviewButton.astro';
+import { getCards, cardURL, difficulty, modules, number } from '../../../lib/knowledge';
+import { sources } from '../../../data/exam';
+import { formulaURL } from '../../../lib/formulas';
+import 'katex/dist/katex.min.css';
+import '../../../styles/lesson.css';
+
+export async function getStaticPaths() {
+  const cards = await getCards();
+  const links = cards.map(c => ({ href: cardURL(c.id), title: c.data.title }));
+  return cards.map((card,i) => {
+    const [module,slug] = card.id.split('/');
+    return {
+      params: { module, slug },
+      props: {
+        card, prev: links[i-1], next: links[i+1],
+        related: card.data.related.map(id => links[cards.findIndex(c => c.id === id)]),
+      },
+    };
+  });
+}
+const { card, prev, next, related } = Astro.props;
+const { id, data } = card;
+const available = await getCollection('exercises', entry => entry.data.card === id);
+const formulas = await getCollection('formulas', entry => entry.data.card === id);
+const count = Math.min(5, available.length);
+const practiceURL = '/practice/?card='+encodeURIComponent(id);
+const { Content, headings } = await render(card);
+const sections = headings.filter(h => h.depth === 2);
+const date = new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeZone:'Asia/Shanghai'}).format(data.updated);
+---
+<BaseLayout title={data.title} description={data.summary} updated={data.updated}>
+  <div class="wrap reader">
+    <div class="crumbs">
+      <a href="/learn/">学习路径</a> / <a href={'/learn/#module-'+(modules.indexOf(data.module)+1)}>{data.module}</a>
+      <span>/</span><span aria-current="page">{data.title}</span>
+    </div>
+    <div class="columns">
+      <article>
+        <div class="lesson-index">第 {number.format(data.order)} 课 <span>自编例题与自测</span></div>
+        <h1>{data.title}</h1>
+        <p class="lead">{data.summary}</p>
+        <div class="shortcuts">
+          {sections.map(h => <a href={'#'+h.slug}>{h.text}</a>)}
+        </div>
+        {data.demo && <ConceptDemo demo={data.demo} />}
+        <div class="lesson-body"><Content /></div>
+        {count > 0 && <a class="action primary" href={practiceURL}>做本课 {count} 道练习 →</a>}
+        <div class="actions">
+          <ReviewButton id={id} title={data.title} />
+          <a href="/learn/#review">查看复习清单 →</a>
+        </div>
+        <p id="review-status" role="status"></p>
+        <div class="adjacent">
+          {prev ? <a href={prev.href}>← 上一篇<span>{prev.title}</span></a> : <a href="/learn/">← 全部知识卡<span>返回学习路径</span></a>}
+          {next ? <a href={next.href}>下一篇 →<span>{next.title}</span></a> : <a href="/learn/#review">稍后复习 →<span>回顾收藏的知识卡</span></a>}
+        </div>
+      </article>
+      <aside>
+        <h2>知识卡信息</h2>
+        <dl>
+          <dt>模块</dt><dd>{data.module}</dd>
+          <dt>难度</dt><dd>{difficulty[data.difficulty]}</dd>
+          <dt>标签</dt><dd>{data.tags.join(' · ')}</dd>
+          <dt>核对日期</dt><dd><time datetime={data.updated.toISOString().slice(0,10)}>{date}</time></dd>
+        </dl>
+        {data.source && <p class="source">教材章节<br/><a href={sources.book.url}>{data.source} <span aria-hidden="true">↗</span></a></p>}
+        {formulas.length > 0 && <div class="related">
+          <h2>相关公式</h2>
+          {formulas.map(f => <a href={formulaURL(f.id)}>{f.data.title} →</a>)}
+        </div>}
+        {related.length>0 && <div class="related">
+          <h2>关联知识卡</h2>
+          {related.map(link => <a href={link.href}>{link.title}</a>)}
+        </div>}
+        <a class="action primary" href={'#'+sections.find(h => h.text === '随堂自测')!.slug}>去做随堂自测</a>
+        {count > 0 && <a class="action" href={practiceURL}>做本课 {count} 道练习</a>}
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

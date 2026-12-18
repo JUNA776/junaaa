@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { searchLabels } from '../../lib/search-types';
+import '../../styles/search.css';
+---
+<BaseLayout title="站内搜索" description="查找青习高数的备考指南、知识卡、自编练习、公式和学习页面。" noindex>
+  <div class="wrap search-page">
+    <h1>站内搜索</h1>
+    <form id="search-form" class="search-form" role="search" aria-label="站内搜索" action="/search/" method="get">
+      <label class="sr-only" for="query">搜索关键词</label>
+      <input type="search" id="query" name="q" placeholder="输入知识点或公式名…" maxlength="80" autocomplete="off"/>
+      <label class="sr-only" for="kind">结果类型</label>
+      <select id="kind" name="type">
+        <option value="">全部内容</option>
+        {Object.entries(searchLabels).map(([kind, label]) => <option value={kind}>{label}</option>)}
+      </select>
+      <button class="action primary" type="submit">搜索</button>
+    </form>
+    <div id="search-suggestions">
+      <span>试试</span>
+      {['定义域', '左右极限', '有理化', '复合函数', '不定积分', '错题复盘'].map(term => (
+        <a href={'?q=' + encodeURIComponent(term)}>{term}</a>
+      ))}
+    </div>
+    <p id="search-status" role="status"></p>
+    <ol id="search-results" aria-label="搜索结果"></ol>
+    <button class="action" type="button" id="search-more" hidden>显示更多结果</button>
+    <noscript>
+      <p>启用 JavaScript 即可站内搜索。你也可以直接浏览<a href="/learn/">学习路径</a>或<a href="/formulas/">公式速查</a>。</p>
+    </noscript>
+  </div>
+</BaseLayout>
+<script>
+  import '../../lib/search';
+</script>

@@ -1,0 +1,92 @@
+---
+import { getCards } from '../lib/knowledge';
+import { tasks } from '../lib/stats';
+import { taskName } from '../lib/task-name';
+
+const cards = await getCards();
+const names = tasks.map(task => taskName(task, cards));
+---
+<div id="session" class="workshop" hidden>
+  <div class="workshop-top">
+    <h2>今天有多长时间？</h2>
+    <span id="stage"></span>
+  </div>
+  <fieldset>
+    <legend class="sr-only">选择今天的学习时长</legend>
+    {[15,30,60].map(min=><label>
+      <input type="radio" name="budget" checked={min===30} value={min} autocomplete="off" />
+      {min} 分钟
+    </label>)}
+  </fieldset>
+  <div aria-live="polite" aria-atomic="true">
+    <p id="suggestion"></p>
+    <ol>
+      {tasks.map((task,i)=><li data-default={names[i]} hidden>
+        <a href={task.link}><span>{names[i]}</span><strong></strong></a>
+      </li>)}
+    </ol>
+  </div>
+  <p class="note">这里只读取本机计划。完成任务后，请回到<a href="/plan/#timeline">阶段任务</a>勾选。</p>
+</div>
+<script>
+  import { getProgress, getTitles, isTemporary } from '../lib/storage';
+  import { overview, phases, tasks } from '../lib/stats';
+  import { sessionPlan } from '../lib/guide-advice';
+
+  const panel = document.querySelector<HTMLElement>('#session');
+  if (panel) {
+    const radios = panel.querySelectorAll<HTMLInputElement>('input[name=budget]');
+    const length = new URL(location.href).searchParams.get('minutes');
+    for (const radio of radios) if (radio.value === length) radio.checked = true;
+    const rows = panel.querySelectorAll('li');
+    const show = () => {
+      const progress = getProgress();
+      const titles = getTitles();
+      const { active, done, total } = overview(progress);
+      const selected = panel.querySelector<HTMLInputElement>('input:checked')!;
+      const items = sessionPlan(progress, Number(selected.value));
+      panel.querySelector('#stage')!.textContent = isTemporary() ? '示例安排' :
+        (active === -1 ? '计划已完成' : phases[active].name) + ' · '+done+'/'+total;
+      const time = items.reduce((sum,i)=>sum+i.spend,0);
+      const split = items.some(i=>i.partial);
+      const line = active === -1 ? '示范任务已经全部完成。可以回看错题，或按文末顺序学下一课。'
+        : '按计划顺序，今天可用约 '+time+' 分钟。' +
+          (split ? '标注“半课”的任务，先看例题，下次做完自测再勾选。' : '点击任务可以直接开始。');
+      panel.querySelector('#suggestion')!.textContent = (isTemporary() ? '无法完整读取本机记录。' : '') + line;
+      rows.forEach((row,i) => {
+        const task = tasks[i];
+        const item = items.find(step=>step.task.id === task.id);
+        row.hidden = !item;
+        if (item) {
+          row.querySelector('span')!.textContent = titles[task.id] || row.dataset.default!;
+          row.querySelector('strong')!.textContent = (item.partial ? '半课 · ' : '') + item.spend+' 分钟 →';
+        }
+      });
+    };
+    for (const radio of radios) radio.onchange = () => {
+      const url = new URL(location.href);
+      url.searchParams.set('minutes',radio.value);
+      history.replaceState(null,'',url);
+      show();
+    };
+    window.addEventListener('pageshow', show);
+    window.addEventListener('storage', show);
+    show();
+    panel.hidden = false;
+  }
+</script>
+<style>
+  fieldset{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px;min-width:0}
+  label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:10px;padding:6px 16px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+  label:hover,label:has(:checked){border-color:var(--blue);color:var(--blue)}
+  label:has(:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+  input{accent-color:var(--blue)}
+  ol{margin-block:10px 4px}
+  li a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:10px 12px;background:var(--paper);border-radius:9px;margin-top:8px}
+  li span{color:var(--ink);font-weight:550}
+  li strong{font-size:14px;flex-shrink:0}
+  @media(max-width:600px){
+    label{flex:1;gap:5px;padding-inline:3px;font-size:14px}
+    li a{flex-wrap:wrap;gap:4px}
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LessonArt from '../../components/LessonArt.astro';
+import ReviewButton from '../../components/ReviewButton.astro';
+import { getCards, modules, cardURL, difficulty, number } from '../../lib/knowledge';
+
+const cards = await getCards();
+const groups = modules.map((name, i) => ({
+  name, key: 'module-' + (i+1), entries: cards.filter(c => c.data.module === name)
+}));
+const filters = [
+  { key: 'all', name: '全部模块', total: cards.length },
+  ...groups.map(g => ({ ...g, total: g.entries.length })),
+];
+---
+<BaseLayout title="学习路径" description="从定义域、极限和连续性学到求导、不定积分与定积分，按模块阅读知识卡、查看例题、完成自测。">
+  <div class="wrap library">
+    <div class="top">
+      <div>
+        <p class="kicker">广东普通专升本 · 高等数学</p>
+        <h1>学习路径</h1>
+        <p>读完例题，试着独立做完三道自测。 <a class="guide-link" href="/guide/basics/">零基础先做 5 题自查 →</a></p>
+      </div>
+      <a class="action" href="#review" data-filter="review">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg>
+        稍后复习 <span id="saved-count">0</span>
+      </a>
+    </div>
+    <div class="layout">
+      <aside aria-label="按模块筛选">
+        <label for="module-select">按模块筛选</label>
+        <select id="module-select" name="module" autocomplete="off">
+          {filters.map(f => <option value={f.key}>{f.name}（{f.total}）</option>)}
+          <option value="review">稍后复习</option>
+        </select>
+        <div class="filters">
+          {filters.map(f => (
+            <a href={'#'+f.key} data-filter={f.key}>
+              <span>{f.name}</span><span class="count">{f.total}</span>
+            </a>
+          ))}
+        </div>
+      </aside>
+      <div class="results">
+        <div id="review-status" role="status"></div>
+        {groups.filter(g => g.entries.length).map(g => (
+          <section data-group={g.key}>
+            <h2>{g.name}<span>{g.entries.length} 张知识卡</span></h2>
+            <ol>
+              {g.entries.map(({ id, data }) => (
+                <li>
+                  <a href={cardURL(id)} class="lesson">
+                    <div class="art"><LessonArt demo={data.demo}/></div>
+                    <div class="info">
+                      <div class="meta">第 {number.format(data.order)} 课 <span>{difficulty[data.difficulty]}</span></div>
+                      <h3>{data.title}</h3>
+                      <p>{data.summary}</p>
+                    </div>
+                  </a>
+                  <div class="save"><ReviewButton small id={id} title={data.title} /></div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+        <div class="empty" hidden>
+          <h2></h2>
+          <p></p>
+          <a href="#all">查看全部知识卡 →</a>
+        </div>
+        <p class="hint">点击书签可加入“稍后复习”。复习清单只保存在当前浏览器。</p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  const select = document.querySelector<HTMLSelectElement>('#module-select')!;
+  const filters = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-filter]'));
+  const empty = document.querySelector<HTMLElement>('.empty')!;
+  function showCards() {
+    const key = filters.find(a => a.hash === location.hash)?.dataset.filter ?? 'all';
+    const review = key === 'review';
+    select.value = key;
+    for (const link of filters) {
+      if (link.dataset.filter === key) link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    }
+    let visible = 0, saved = 0;
+    for (const group of document.querySelectorAll<HTMLElement>('[data-group]')) {
+      let count = 0;
+      for (const lesson of group.querySelectorAll('li')) {
+        const marked = !!lesson.querySelector('[aria-pressed="true"]');
+        if (marked) saved++;
+        lesson.hidden = review ? !marked : key !== 'all' && group.dataset.group !== key;
+        if (!lesson.hidden) count++;
+      }
+      group.hidden = !count;
+      group.querySelector('h2 span')!.textContent = count + ' 张知识卡';
+      visible += count;
+    }
+    document.getElementById('saved-count')!.textContent = String(saved);
+    empty.hidden = visible > 0;
+    if (!visible) {
+      empty.querySelector('h2')!.textContent = review ? '还没有收藏的知识卡' : select.selectedOptions[0].text.split('（')[0];
+      empty.querySelector('p')!.textContent = review ? '在知识卡旁点击书签，下次可以从这里返回。' : '这个模块还没有知识卡。可以先学习已经开放的内容。';
+    }
+  }
+  select.onchange = () => { location.hash = select.value; };
+  window.addEventListener('hashchange', showCards);
+  window.addEventListener('pageshow', showCards);
+  document.addEventListener('review-changed', showCards);
+  showCards();
+</script>
+<style>
+  .library{padding-block:clamp(32px,4vw,60px);line-height:1.7}
+  .library :is(a,select){touch-action:manipulation;-webkit-tap-highlight-color:var(--tint)}
+  .top,.kicker,.filters a,h2,.meta,.lesson{display:flex;align-items:center;gap:12px}
+  .top,.filters a,h2{justify-content:space-between}
+  .top{margin-bottom:34px;flex-wrap:wrap}
+  .top p,.lesson p,.hint,.empty p{color:var(--muted)}
+  .top .kicker{font-size:15px;font-weight:650;color:var(--blue);letter-spacing:.08em}
+  .kicker:before{content:'';width:28px;height:3px;background:var(--orange);border-radius:2px}
+  h1,h2,h3{font-weight:700;line-height:1.4;text-wrap:balance}
+  h1{font-size:clamp(32px,4vw,44px);margin:8px 0}
+  #saved-count{font-variant-numeric:tabular-nums;color:var(--blue)}
+  .action[aria-current]{background:var(--tint);color:var(--blue)}
+  .layout{display:grid;grid-template-columns:286px minmax(0,1fr);gap:clamp(24px,3vw,42px);align-items:start}
+  aside,.results li,.empty{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  aside{padding:12px}
+  .filters a{padding:9px 12px;min-height:46px;border-radius:9px;gap:4px;font-size:15px}
+  [data-filter]:hover,.filters a[aria-current]{background:var(--tint);color:var(--blue)}
+  .filters a[aria-current]{font-weight:650}
+  .filters a:first-child{margin-bottom:6px}
+  .count{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+  select,label{display:none}
+  .results{min-width:0}
+  h2{font-size:23px;margin:5px 0 18px}
+  h2 span{font-size:14px;color:var(--muted);font-weight:500}
+  section{margin-bottom:22px}
+  ol{display:grid;gap:16px}
+  .results li{position:relative}
+  .results li:has(.lesson:hover){border-color:var(--blue)}
+  .lesson{padding:24px;gap:clamp(20px,2vw,30px);border-radius:16px}
+  .lesson:hover h3,.empty a,#review-status{color:var(--blue)}
+  .save{position:absolute;right:12px;top:10px}
+  .art{width:20%;max-width:156px;flex-shrink:0}
+  .info{min-width:0}
+  .meta,.hint,#review-status{font-size:14px}
+  #review-status:not(:empty){margin-bottom:16px}
+  .meta{color:var(--blue);font-weight:600;margin-right:35px;font-variant-numeric:tabular-nums}
+  .meta span{font-size:13px;color:var(--muted);padding-left:12px;border-left:1px solid var(--line);line-height:1.2}
+  h3{font-size:clamp(18px,1.6vw,22px);margin:8px 0}
+  .lesson p{font-size:15px}
+  .empty{padding:28px;margin-bottom:18px}
+  .empty a{display:inline-flex;align-items:center;min-height:44px;margin-top:12px}
+  .empty a:hover{text-decoration:underline}
+  @media(max-width:980px){
+    .layout{grid-template-columns:1fr}
+    .filters{display:none}
+    aside{display:flex;align-items:center;gap:12px;border:0;padding:0;box-shadow:none;background:none;min-width:0}
+    label,select{display:block}
+    label{font-size:14px;white-space:nowrap}
+    select{min-width:0;width:100%;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--paper);padding:10px;min-height:46px}
+  }
+  @media(max-width:660px){
+    .top{position:relative;margin-bottom:16px}
+    .top p{font-size:14px}
+    .top .kicker{font-size:13px}
+    .action{position:absolute;right:0;top:30px;padding-inline:10px;font-size:14px;min-height:44px;gap:6px}
+    .art{position:absolute;left:16px;top:16px;width:64px}
+    .lesson{display:block;padding:16px}
+    .meta{margin-left:76px;min-height:45px;gap:8px}
+    .save{right:8px;top:16px}
+    h3{margin:14px 0 6px}
+    h2{font-size:20px}
+    .lesson p{font-size:14px}
+    .layout{gap:18px}
+  }
+</style>

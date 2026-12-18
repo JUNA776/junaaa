@@ -1,0 +1,54 @@
+---
+interface Props { id: string; title: string; small?: boolean }
+const { id, title, small } = Astro.props;
+---
+<button type="button" class:list={['review', {small}]} data-save={id} aria-pressed="false" aria-label={'稍后复习《'+title+'》'}>
+  <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+    <path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+  </svg>
+  <span class:list={{'sr-only':small}}>稍后复习</span>
+</button>
+<style>
+  .review{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;color:var(--muted);fill:none;border-radius:10px;touch-action:manipulation}
+  .review:not(.small){border:1px solid var(--line);background:var(--paper);padding:0 14px;font-size:15px}
+  .review:hover,.review[aria-pressed=true]{background:var(--tint);color:var(--blue)}
+  .review[aria-pressed=true]{fill:currentColor}
+</style>
+<script>
+  const storageKey = 'qingxi.math.review.v1';
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-save]');
+  let saved = new Set<string>();
+  function load() {
+    try {
+      const ids: unknown = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(ids)) saved = new Set(ids.filter(id => typeof id === 'string'));
+    } catch { /* Allow reading without storage. */ }
+    update();
+  }
+  function update() {
+    for (const button of buttons) {
+      const on = saved.has(button.dataset.save!);
+      button.setAttribute('aria-pressed', String(on));
+      button.title = on ? '取消稍后复习' : '稍后复习';
+      button.querySelector('span')!.textContent = on ? '已加入复习' : '稍后复习';
+    }
+    document.dispatchEvent(new Event('review-changed'));
+  }
+  for (const button of buttons) {
+    button.onclick = () => {
+      const id = button.dataset.save!;
+      const on = !saved.has(id);
+      if (on) saved.add(id);
+      else saved.delete(id);
+      let notice = on ? '已加入稍后复习' : '已移出稍后复习';
+      try { localStorage.setItem(storageKey, JSON.stringify([...saved])); }
+      catch { notice = '浏览器无法保存，选择仅在本页有效。'; }
+      update();
+      const status = document.getElementById('review-status');
+      if (status) status.textContent = notice;
+    };
+  }
+  window.addEventListener('pageshow', load);
+  window.addEventListener('storage', e => { if (!e.key || e.key === storageKey) load(); });
+  load();
+</script>

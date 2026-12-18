@@ -1,0 +1,110 @@
+---
+import '../styles/site.css';
+import { navigation } from '../navigation';
+import SiteMeta from '../components/SiteMeta.astro';
+
+interface Props { title: string; description: string; noindex?: boolean; updated?: Date }
+const { title, description, updated, noindex = false } = Astro.props;
+const current = Astro.url.pathname.split('/')[1];
+const active = current === 'math-demo' || current === 'tangent' ? 'formulas' : current === 'wrongbook' ? 'practice'
+  : current === 'progress' ? 'plan' : current;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f9fbff" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <SiteMeta {title} {description} {updated} noindex={noindex || current === 'math-demo'} />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('qingxi.math.theme');
+        if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#content" class="skip">跳到正文</a>
+    <header>
+      <div class="wrap head">
+        <a href="/" class="brand" translate="no">
+          <img src="/mark.svg" width="38" height="38" alt="" />
+          <span>青习<span>高数</span></span>
+        </a>
+        <nav id="nav" aria-label="主导航">
+          {navigation.map(({slug, title}) => (
+            <a href={slug ? '/' + slug + '/' : '/'} aria-current={slug === active ? 'page' : undefined}>{title}</a>
+          ))}
+        </nav>
+        <div class="tools flex gap-2">
+          <a class="site-search-link" href="/search/" aria-current={current === 'search' ? 'page' : undefined} aria-label="站内搜索">搜索</a>
+          <button id="theme" class="icon" aria-label="切换明暗主题">
+            <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2a9.1 9.1 0 1 0 11.1 11.1Z"/></svg>
+            <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+          </button>
+          <button id="menu" class="icon" aria-label="切换导航" aria-controls="nav" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="content" tabindex="-1" class="flex flex-1 flex-col"><slot /></main>
+    <footer>
+      <div class="wrap flex flex-wrap items-center justify-between gap-3">
+        <span>青习高数 <span class="mx-2" aria-hidden="true">·</span> 广东普通专升本</span>
+        <div class="footer-tools">
+          <a href="/rss.xml">RSS 订阅</a>
+          <button id="system" title="恢复跟随系统的外观">跟随系统</button>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+      const system = document.querySelector<HTMLButtonElement>('#system')!;
+      const preference = matchMedia('(prefers-color-scheme: dark)');
+      const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : preference.matches;
+      function updateLabels() {
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark() ? '#0d1627' : '#f9fbff');
+        theme.title = dark() ? '切换到浅色模式' : '切换到深色模式';
+        theme.setAttribute('aria-label', theme.title);
+        system.disabled = !root.dataset.theme;
+        system.textContent = system.disabled ? '外观跟随系统' : '恢复跟随系统';
+      }
+      updateLabels();
+      preference.addEventListener('change', updateLabels);
+      theme.onclick = () => {
+        root.dataset.theme = dark() ? 'light' : 'dark';
+        try { localStorage.setItem('qingxi.math.theme', root.dataset.theme); } catch {}
+        updateLabels();
+      };
+      system.onclick = () => {
+        delete root.dataset.theme;
+        try { localStorage.removeItem('qingxi.math.theme'); } catch {}
+        updateLabels();
+      };
+
+      const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+      const nav = document.querySelector<HTMLElement>('#nav')!;
+      function toggleMenu(open: boolean) {
+        nav.classList.toggle('open', open);
+        menu.setAttribute('aria-expanded', String(open));
+      }
+      menu.onclick = () => {
+        const open = !nav.classList.contains('open');
+        toggleMenu(open);
+        if (open) nav.querySelector('a')?.focus();
+      };
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && nav.classList.contains('open')) {
+          toggleMenu(false);
+          menu.focus();
+        }
+      });
+      document.addEventListener('click', e => {
+        if (e.target instanceof Node && !menu.contains(e.target) && !nav.contains(e.target)) toggleMenu(false);
+      });
+    </script>
+  </body>
+</html>

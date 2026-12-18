@@ -1,0 +1,24 @@
+{
+  "subject": "高等数学",
+  "fullScore": 100,
+  "durationMinutes": 120,
+  "questionTypes": [
+    { "type": "单项选择题", "count": 5, "pointsEach": 3, "total": 15 },
+    { "type": "填空题", "count": 5, "pointsEach": 3, "total": 15 },
+    { "type": "计算题", "count": 8, "pointsEach": 6, "total": 48 },
+    { "type": "综合题", "count": 2, "pointsEach": null, "total": 22 }
+  ],
+  "modules": [
+    "函数与极限", "导数与微分", "微分中值定理与导数的应用",
+    "不定积分", "定积分", "定积分的应用", "微分方程",
+    "向量代数与空间解析几何", "多元函数微分法及其应用",
+    "重积分", "曲线积分与曲面积分", "无穷级数"
+  ],
+  "reference": "同济大学数学科学系《高等数学》第八版",
+  "examDate": null,
+  "examDateNote": "以广东省教育考试院公布为准（通常在3月前后）",
+  "timeline": [
+    { "event": "网上预报名", "date": "2027-01-12", "note": "至1月19日18:00" },
+    { "event": "网上缴费截止", "date": "2027-01-23", "note": "17:00" }
+  ]
+}

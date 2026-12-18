@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideArt from '../../components/GuideArt.astro';
+import { getGuides, guideURL } from '../../lib/guides';
+import { number } from '../../lib/knowledge';
+
+const guides = await getGuides();
+---
+<BaseLayout title="备考指南" description="广东普通专升本高数备考指南。从零基础自查、三阶段学习安排到错题复盘，用现有知识卡和练习安排下一步。">
+  <div class="wrap hub">
+    <div class="eyebrow">广东普通专升本 · 高等数学</div>
+    <h1>备考指南</h1>
+    <p>先补基础，安排今天的学习，或挑一道错题重做。</p>
+    <ol>
+      {guides.map(({id,data})=><li>
+        <a href={guideURL(id)} class={id}>
+          <div class="cover"><GuideArt id={id}/></div>
+          <div class="copy">
+            <span>{number.format(data.order)}　{data.topic}</span>
+            <h2>{data.title}</h2>
+            <p>{data.summary}</p>
+            <strong>打开指南 <span aria-hidden="true">→</span></strong>
+          </div>
+        </a>
+      </li>)}
+    </ol>
+  </div>
+</BaseLayout>
+<style>
+  .hub{padding-block:clamp(32px,4vw,60px);line-height:1.75}
+  .eyebrow{display:flex;gap:12px;align-items:center;font-weight:650;color:var(--blue);font-size:15px;letter-spacing:.06em}
+  .eyebrow:before{content:'';width:28px;height:3px;border-radius:4px;background:var(--orange)}
+  h1,h2{font-weight:700;line-height:1.45;text-wrap:balance}
+  h1{font-size:clamp(32px,4vw,44px);margin:8px 0}
+  p{color:var(--muted);text-wrap:pretty}
+  ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);margin-top:30px}
+  a{--accent:var(--blue);--wash:var(--tint);display:flex;flex-direction:column;height:100%;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:var(--tint)}
+  .plan{--accent:light-dark(#126d65,#74dfcf);--wash:light-dark(#e0f5ef,#133839)}
+  .review{--accent:light-dark(#6942ad,#d0b5ff);--wash:light-dark(#f1edff,#30264b)}
+  a:hover,a:focus-visible{border-color:var(--accent)}
+  a:hover strong,a:focus-visible strong{text-decoration:underline;text-underline-offset:4px}
+  .cover{aspect-ratio:300/162;background:var(--wash);color:var(--accent)}
+  .copy{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:clamp(18px,2vw,28px)}
+  .copy>span,strong{color:var(--accent);font-weight:650;font-size:15px}
+  h2{font-size:clamp(20px,1.7vw,25px);margin:10px 0}
+  .copy p{font-size:15px;margin-bottom:20px}
+  strong{margin-top:auto}
+  @media(max-width:880px){
+    ol{grid-template-columns:1fr;margin-top:20px}
+    a{flex-direction:row;align-items:center}
+    .cover{width:29%;margin-left:18px;border-radius:12px}
+    .copy{padding-block:20px}
+    .copy p{margin-bottom:8px}
+    h2{margin:5px 0}
+  }
+  @media(max-width:580px){
+    a{position:relative}
+    .copy{display:block}
+    .cover{position:absolute;top:13px;right:14px;width:96px;border-radius:9px}
+    .copy>span{display:block;padding-right:88px;min-height:40px}
+    h2{margin:10px 0 6px}
+    .eyebrow{font-size:13px}
+  }
+</style>

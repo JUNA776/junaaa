@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+const questions = await getCollection('exercises');
+const entries = questions.map(q => [q.id,q.data.tags.join(' · ')]);
+---
+<div id="review-pick" data-questions={JSON.stringify(entries)} class="workshop" hidden>
+  <div class="workshop-top">
+    <h2>先复盘哪一题？</h2>
+    <span id="pick-status"></span>
+  </div>
+  <p id="pick-name" aria-live="polite"></p>
+  <p id="pick-tip" class="note"></p>
+  <a id="pick-action" class="action primary" href="/wrongbook/">打开错题本 →</a>
+</div>
+<script>
+  import { getPractice, isTemporary } from '../lib/storage';
+  import { reviewPick } from '../lib/guide-advice';
+
+  const panel = document.querySelector<HTMLElement>('#review-pick');
+  if (panel) {
+    const tags = new Map<string,string>(JSON.parse(panel.dataset.questions!));
+    const active = new Set(tags.keys());
+    const status = panel.querySelector('#pick-status')!;
+    const heading = panel.querySelector('#pick-name')!;
+    const tip = panel.querySelector('#pick-tip')!;
+    const action = panel.querySelector<HTMLAnchorElement>('#pick-action')!;
+    const update = () => {
+      const { wrong } = getPractice();
+      const pick = reviewPick(wrong, active);
+      if (pick) {
+        status.textContent = '累计答错 '+pick.wrongCount+' 次';
+        heading.textContent = tags.get(pick.slug)+' · '+(pick.reason || '尚未标记错因');
+        tip.textContent = '从本机错题中挑出答错次数最多的一题，次数相同时优先看最近答错的。先盖住解析，把每一步写下来。';
+        action.href = '/practice/?redo='+encodeURIComponent(pick.slug);
+        action.textContent = '重做这道题 →';
+      } else {
+        status.textContent = isTemporary() ? '本机记录暂不可用' : '自编示例';
+        heading.textContent = wrong.length ? '原来的错题已不在当前题库。' : '可以先用一道几何面积题练习复盘。';
+        tip.textContent = isTemporary()
+          ? '仍可独立作答并查看解析。离开练习页后，答题记录可能无法保留。'
+          : '进题库独立作答，提交后再读下文。这次提交会计入练习记录。';
+        action.href = '/practice/?question=def-area';
+        action.textContent = '试做几何面积题 →';
+      }
+    };
+    window.addEventListener('pageshow', update);
+    window.addEventListener('storage', update);
+    update();
+    panel.hidden = false;
+  }
+</script>
+<style>
+  #pick-name{font-weight:650;margin-top:10px}
+</style>

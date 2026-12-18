@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from 'astro:content';
+import MathText from './MathText.astro';
+import { getCards, difficulty, cardURL } from '../lib/knowledge';
+import 'katex/dist/katex.min.css';
+import '../styles/practice.css';
+
+interface Props { book?: boolean }
+const { book = false } = Astro.props;
+const cards = await getCards();
+const questions = await getCollection('exercises');
+const letters = 'ABCD';
+---
+{questions.map(async entry => {
+  const {id, data} = entry;
+  const card = cards.find(c => c.id === data.card);
+  if (!card || card.data.module !== data.module || !entry.body?.trim()) {
+    throw new Error(id+' 缺少分步解析或知识卡与模块不匹配');
+  }
+  const { Content } = await render(entry);
+  const solution = <div class="worked">
+    <p><strong>正确答案 {letters[data.answer]}</strong>{data.explanation}</p>
+    <Content />
+    <a href={cardURL(card.id)}>回顾知识卡 · {card.data.title} →</a>
+  </div>;
+  return (
+    <template data-slug={id} data-card={card.id} data-module={data.module} data-level={data.difficulty} data-answer={data.answer}>
+      <article class="problem" data-slug={id}>
+        <div class="problem-meta">
+          <span class="ordinal"></span>
+          <span>{data.tags.join(' · ')}</span>
+          <span>{difficulty[data.difficulty]}</span>
+          <span>{data.source}</span>
+        </div>
+        <h3 class="stem" id={'stem-'+id}><MathText text={data.question}/></h3>
+        {book ? (
+          <>
+            <p class="history"></p>
+            <div class="book-tools">
+              <a class="action primary" href={'/practice/?redo='+encodeURIComponent(id)}>重做本题</a>
+              <label>错因
+                <select name={'reason-'+id} autocomplete="off">
+                  <option value="">未标记</option>
+                  {['概念不清','漏看条件','方法选错','计算失误','其他'].map(label => <option>{label}</option>)}
+                </select>
+              </label>
+              <button type="button" class="remove">移出错题本</button>
+            </div>
+            <details>
+              <summary>查看选项与解析</summary>
+              <ol class="choices">{data.options.map((item,i) => <li><b>{letters[i]}</b> <MathText text={item}/></li>)}</ol>
+              {solution}
+            </details>
+            <a class="back-card" href={cardURL(card.id)}>回顾知识卡 · {card.data.title} →</a>
+          </>
+        ) : (
+          <>
+            <fieldset aria-labelledby={'stem-'+id} class="choices">
+              {data.options.map((item,i) => (
+                <label>
+                  <input type="radio" name={id} value={i} autocomplete="off"/>
+                  <b>{letters[i]}</b><span><MathText text={item}/></span>
+                </label>
+              ))}
+            </fieldset>
+            <p class="feedback"></p>
+            <div hidden class="solution">{solution}</div>
+          </>
+        )}
+      </article>
+    </template>
+  );
+})}
+<p id="storage-warning" role="status" hidden>浏览器无法读写学习记录。本页可继续使用，离开页面后本次更改可能丢失。请检查本站的存储权限或已有数据。</p>
+<noscript>请允许浏览器运行 JavaScript，以便答题和访问本机错题本。</noscript>

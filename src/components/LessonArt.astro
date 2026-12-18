@@ -1,0 +1,69 @@
+---
+import type { Card } from '../lib/knowledge';
+interface Props { demo: Card['data']['demo'] }
+const { demo } = Astro.props;
+---
+<svg class={demo} viewBox="0 0 160 112" fill="none" aria-hidden="true">
+  <g stroke="currentColor" opacity=".12">
+    {Array.from({length:10},(_,i)=><path d={'M'+(i*16)+' 0v112M0 '+(i*16)+'h160'}/>)}
+  </g>
+  <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+    {demo === 'domain' ? <>
+      <path d="M14 83H146l-5-4M146 83l-5 4M39 101V11l-4 5M39 11l4 5" opacity=".55" stroke-width="1.6"/>
+      <path d="M26 83Q26 54 134 25" stroke-width="3.6"/>
+      <circle cx="26" cy="83" r="4.5" fill="var(--orange)" stroke="var(--paper)" stroke-width="2"/>
+      <path d="M26 99H139l-4-4m4 4-4 4" stroke="var(--orange)" stroke-width="2.5"/>
+    </> : demo === 'limit' ? <>
+      <path d="M14 90H146l-5-4M146 90l-5 4M29 101V11l-4 5M29 11l4 5" opacity=".55" stroke-width="1.6"/>
+      <path d="M29 56H85V90" stroke-dasharray="4 4" stroke-width="1.5"/>
+      <path d="M23 90L142 25" stroke-width="3.6"/>
+      <circle cx="85" cy="56" r="6" fill="var(--paper)" stroke-width="3"/>
+      <circle cx="85" cy="25" r="5" fill="var(--orange)" stroke="var(--paper)" stroke-width="2"/>
+    </> : demo === 'continuity' ? <>
+      <path d="M15 92H146l-5-4m5 4-5 4M36 101V11l-4 5m4-5 4 5" opacity=".55" stroke-width="1.6"/>
+      <path d="M16 75Q42 28 81 53T145 20" stroke-width="3.6"/>
+      <path d="M36 53H81V92" stroke-dasharray="4 4" stroke-width="1.6"/>
+      <circle cx="81" cy="53" r="6" fill="var(--orange)" stroke="var(--paper)" stroke-width="2"/>
+    </> : demo === 'secant' ? <>
+      <path d="M14 94H146l-5-4m5 4-5 4M63 101V11l-4 5m4-5 4 5" opacity=".55" stroke-width="1.6"/>
+      <path d="M23 56Q73 136 123 16" stroke-width="3.6"/>
+      <path d="M78 96L133 8" stroke="var(--orange)" stroke-width="3"/>
+      <circle cx="103" cy="56" r="5" fill="var(--orange)" stroke="var(--paper)" stroke-width="2"/>
+    </> : demo === 'rules' ? <>
+      <text x="80" y="43" text-anchor="middle" stroke="none" fill="currentColor">(uv)′</text>
+      <path d="M80 49V58H46V66M80 58h34v8" stroke="var(--orange)" stroke-width="2.5"/>
+      <text x="80" y="90" text-anchor="middle" stroke="none" fill="currentColor">u′v + uv′</text>
+    </> : demo === 'chain' ? <>
+      <text x="80" y="41" text-anchor="middle" stroke="none" fill="currentColor">(u³)′</text>
+      <path d="M80 50v16l-5-5m5 5 5-5" stroke="var(--orange)" stroke-width="2.5"/>
+      <text x="80" y="91" text-anchor="middle" stroke="none" fill="currentColor">3u² · u′</text>
+    </> : demo === 'primitive' ? <>
+      <path d="M14 74H146l-5-4m5 4-5 4M80 103V10l-4 5m4-5 4 5" opacity=".55" stroke-width="1.6"/>
+      <path d="M26 16Q80 124 134 16M26 54Q80 162 134 54" stroke-width="3" opacity=".5"/>
+      <path d="M26 35Q80 143 134 35" stroke-width="3.6"/>
+      <path d="M88 94l42-42" stroke="var(--orange)" stroke-width="3"/>
+    </> : demo === 'substitution' ? <>
+      <text x="80" y="41" text-anchor="middle" stroke="none" fill="currentColor">2x dx</text>
+      <path d="M47 50q0 12 33 12t33-12M80 62v6" stroke="var(--orange)" stroke-width="2.5"/>
+      <text x="80" y="91" text-anchor="middle" stroke="none" fill="currentColor">du</text>
+    </> : demo === 'accumulation' ? <>
+      <path d="M13 70H146l-5-4m5 4-5 4M58 103V10l-4 5m4-5 4 5" opacity=".55" stroke-width="1.6"/>
+      <path d="M18 70v25l40-25z" fill="var(--orange)" stroke="var(--orange)" fill-opacity=".45"/>
+      <path d="M58 70h80V20z" fill="currentColor" fill-opacity=".28"/>
+      <path d="M18 95L138 20" stroke-width="3.5"/>
+    </> : demo === 'cancel' ? <>
+      <path d="M12 56H148" stroke-width="2.4"/>
+      <text x="80" y="43" text-anchor="middle" stroke="none" fill="currentColor">(x−2)(x+2)</text>
+      <text x="80" y="87" text-anchor="middle" stroke="none" fill="currentColor">x−2</text>
+      <path d="M18 48L74 22M57 91L103 67" stroke="var(--orange)" stroke-width="2.5"/>
+    </> : <path d="M20 85Q55 25 80 56T140 20" stroke-width="3.6"/>}
+  </g>
+</svg>
+<style>
+  svg{width:100%;border-radius:12px;color:var(--blue);background:var(--tint)}
+  .limit,.primitive{color:light-dark(#087a76,#6ddbd2);background:light-dark(#e2f6f3,#133b40)}
+  .cancel,.chain{color:light-dark(#7544bd,#c4aaff);background:light-dark(#f1ebff,#312751)}
+  .continuity,.accumulation{color:light-dark(#167156,#6ee5ae);background:light-dark(#e2f6e9,#123b32)}
+  .rules{color:light-dark(#85500a,#ffcb88);background:light-dark(#fff3d9,#413124)}
+  text{font:italic 24px Georgia,serif}
+</style>

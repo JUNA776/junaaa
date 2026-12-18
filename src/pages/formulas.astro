@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MathText from '../components/MathText.astro';
+import { render } from 'astro:content';
+import katex from 'katex';
+import { formulaGroups } from '../lib/formulas';
+import { number, cardURL } from '../lib/knowledge';
+import 'katex/dist/katex.min.css';
+import '../styles/formulas.css';
+
+const groups = await formulaGroups();
+const total = groups.reduce((sum,g)=>sum+g.entries.length,0);
+---
+<BaseLayout title="高数公式速查" description="按模块查阅极限、求导、不定积分与定积分公式，核对适用条件、易错点与自编例子。支持双栏 A4 打印。">
+  <div class="wrap reference">
+    <div class="ref-head">
+      <div>
+        <p class="ref-label">青习高数 · 广东普通专升本</p>
+        <h1>公式速查</h1>
+      </div>
+      <div class="print-tools">
+        <label><input type="checkbox" id="compact-print" autocomplete="off" checked />精简打印（公式与适用条件）</label>
+        <button type="button" class="action primary" id="print-formulas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 18H3V8h18v10h-3M6 14h12v7H6zM17 11h1"/></svg>
+          打印 A4 版
+        </button>
+      </div>
+      <p class="print-count">共 {groups.length} 个模块 · {total} 条公式<span> · 例子均为自编</span></p>
+    </div>
+    <div class="ref-tools">
+      <div class="quick-links" aria-label="公式模块" role="group">
+        {groups.map(g=><a href={'#'+g.anchor}>{g.name}<span>{g.entries.length}</span></a>)}
+      </div>
+      <button id="fold-all" type="button">全部折叠</button>
+    </div>
+    <div class="ref-groups">
+      {groups.map((group,i)=>(
+        <section class="ref-section" id={group.anchor} aria-labelledby={'title-'+group.anchor}>
+          <details open>
+            <summary>
+              <h2 id={'title-'+group.anchor}>
+                <span class="ref-index">{number.format(i+1)}</span>
+                {group.name}
+                <span class="ref-count">{group.entries.length} 条</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </h2>
+            </summary>
+            <div class="ref-pair">
+              {group.entries.map(async entry=>{
+                const {data,id} = entry;
+                const { Content } = await render(entry);
+                const latex = katex.renderToString(data.formula,{displayMode:true,throwOnError:true});
+                return (
+                  <article class="ref-card" id={'formula-'+id} tabindex="-1">
+                    <h3>{data.title}</h3>
+                    <div class="ref-math" set:html={latex} />
+                    <dl>
+                      <dt>适用条件</dt><dd><MathText text={data.condition}/></dd>
+                      <dt class="pitfall">易错提醒</dt><dd><MathText text={data.pitfall}/></dd>
+                    </dl>
+                    <div class="ref-sample"><strong>例</strong><div><Content /></div></div>
+                    {data.card && <a class="ref-related" href={cardURL(data.card)}>查看分步讲解 →</a>}
+                    {id==='power-rule' && <a class="ref-related" href="/tangent/">看切线斜率推导 →</a>}
+                  </article>
+                );
+              })}
+            </div>
+          </details>
+          <button class="share" type="button" aria-label={'复制'+group.name+'链接'} title="复制模块链接">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4m-1-3 2-2a4 4 0 0 1 6 6l-4 4q-3 3-6 0m0 2-2 2a4 4 0 0 1-6-6l4-4q3-3 6 0"/></svg>
+          </button>
+        </section>
+      ))}
+    </div>
+    <p class="ref-note">打印时会展开全部 {total} 条公式。取消“精简打印”可同时打印易错提醒和自编例子。</p>
+    <p id="ref-message" role="status"></p>
+  </div>
+</BaseLayout>
+<script>
+  const groups = Array.from(document.querySelectorAll<HTMLDetailsElement>('.ref-section details'));
+  const toggle = document.querySelector<HTMLButtonElement>('#fold-all')!;
+  const expanded = () => groups.every(g=>g.open);
+  function update() {
+    toggle.textContent = expanded() ? '全部折叠' : '全部展开';
+  }
+  toggle.onclick = () => {
+    const open = !expanded();
+    for (const group of groups) group.open = open;
+    update();
+  };
+  for (const group of groups) group.ontoggle = update;
+
+  const links = document.querySelectorAll<HTMLAnchorElement>('.quick-links a');
+  function reveal(hash:string) {
+    const target = document.getElementById(hash.slice(1));
+    const section = target?.closest('.ref-section');
+    for (const link of links) {
+      if (section && link.hash === '#'+section.id) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+    if (!target || !section) return;
+    section.querySelector('details')!.open = true;
+    target.scrollIntoView({block:'start'});
+  }
+  for (const link of links) {
+    link.addEventListener('click',event=>{
+      if (!event.ctrlKey && !event.metaKey && !event.shiftKey && location.hash===link.hash) reveal(link.hash);
+    });
+  }
+  window.addEventListener('hashchange',()=>reveal(location.hash));
+  reveal(location.hash);
+  update();
+
+  const status = document.querySelector<HTMLElement>('#ref-message')!;
+  let timer = 0;
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.share')) {
+    button.onclick = async () => {
+      const section = button.closest('.ref-section')!;
+      const link = new URL('#'+section.id,location.href);
+      try {
+        await navigator.clipboard.writeText(link.href);
+        status.textContent = '模块链接已复制';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(()=>{status.textContent='';},2400);
+      } catch {
+        window.prompt('复制下方模块链接',link.href);
+      }
+    };
+  }
+
+  // 打印按钮、浏览器菜单和键盘打印共享同一套展开与还原逻辑。
+  let before:boolean[] | undefined;
+  function expandForPrint() {
+    before ??= groups.map(g=>g.open);
+    groups.forEach(g=>g.open=true);
+  }
+  function restore() {
+    if (!before) return;
+    groups.forEach((group,i)=>group.open=before![i]);
+    before = undefined;
+    update();
+  }
+  window.addEventListener('beforeprint', expandForPrint);
+  window.addEventListener('afterprint', restore);
+  document.querySelector<HTMLButtonElement>('#print-formulas')!.onclick = async () => {
+    expandForPrint();
+    try {
+      await new Promise(resolve=>requestAnimationFrame(resolve));
+      await document.fonts.ready;
+      window.print();
+    } finally {
+      restore();
+    }
+  };
+</script>

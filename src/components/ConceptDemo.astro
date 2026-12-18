@@ -1,0 +1,131 @@
+---
+import type { Card } from '../lib/knowledge';
+import { renderToString } from 'katex';
+import CalculusDemo from './CalculusDemo.astro';
+import IntegralDemo from './IntegralDemo.astro';
+interface Props { demo: NonNullable<Card['data']['demo']> }
+const { demo } = Astro.props;
+const limit = demo === 'limit';
+const a = limit ? 1 : 2;
+const b = limit ? 2 : 4;
+const prompts = {
+  continuity: '把实心点移到哪里，函数才连续？',
+  secant: '让第二个点从两边靠近切点',
+  rules: '换一种运算，导数会怎样变？',
+  chain: '括号里换个函数，立方的导数会怎样变？',
+  primitive: '改变积分常数，切线斜率会变吗？',
+  substitution: '哪一部分可以和 dx 一起换成 du？',
+  accumulation: '移动上限，比较定积分与几何面积',
+};
+---
+<figure data-demo={demo}>
+  {demo === 'chain' || demo === 'primitive' || demo === 'substitution' || demo === 'accumulation' ? <>
+    <figcaption>试一试 <strong>{prompts[demo]}</strong></figcaption>
+    <IntegralDemo demo={demo} />
+  </> : demo === 'continuity' || demo === 'secant' || demo === 'rules' ? <>
+    <figcaption>试一试 <strong>{prompts[demo]}</strong></figcaption>
+    <CalculusDemo demo={demo} />
+  </> : demo === 'domain' ? <>
+    <figcaption>试一试 <strong>哪些数能代入 <span set:html={renderToString(String.raw`\dfrac{\sqrt{x+2}}{x-1}`)} />？</strong></figcaption>
+    <svg viewBox="0 0 400 78" role="img" aria-label="数轴上蓝色部分可取，负二处实心，一处空心。">
+      <path d="M12 38h377l-7-5m7 5-7 5" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+      {Array.from({length:9},(_,i) => (
+        <g transform={'translate('+(24+44*i)+',0)'}>
+          <path d="M0 38v6" stroke="var(--muted)" />
+          <text text-anchor="middle" y="64" fill="var(--ink)" font-size="16">{i-4}</text>
+        </g>
+      ))}
+      <path d="M112 38h262" stroke="var(--blue)" stroke-width="4"/>
+      <circle cx="112" cy="38" r="6" fill="var(--blue)" />
+      <circle cx="244" cy="38" r="6" fill="var(--paper)" stroke="var(--blue)" stroke-width="3"/>
+      <path id="indicator" d="M-8 12H8L0 25Z" fill="var(--orange)" transform="translate(200 0)" />
+    </svg>
+    <label for="input-x">移动滑块选数 <input id="input-x" name="input-x" type="range" min="-4" max="4" step="1" value="0" /></label>
+    <output for="input-x" aria-live="polite" id="explanation">x = 0 可以代入。根号内为 2，分母为 −1。</output>
+  </> : <>
+    <figcaption>试一试 <strong>{limit ? '把 x 移近 1，观察函数值' : '把 x 移近 2，观察分式的值'}</strong></figcaption>
+    <p>当 <span set:html={renderToString('x \\ne '+a)} /> 时，
+      <span set:html={renderToString(limit ? 'f(x)=x+1' : '\\dfrac{x^2-4}{x-2}=x+2')} />。
+      {limit ? '恰好在 x = 1 时，f(1) = 3。' : '原分式在 2 处无定义。'}
+    </p>
+    <div class="controls">
+      <label for="distance">与 {a} 的距离</label>
+      <input id="distance" name="distance" type="range" min="0" max="2" step="1" value="0" aria-valuetext="0.5" />
+      <output id="gap" for="distance">0.5</output>
+    </div>
+    <div class="sides" aria-live="polite">
+      <div>从左靠近<strong id="left">x = {a-.5}<br/>结果 {b-.5}</strong></div>
+      <div>恰好取到<strong>x = {a}<br/>{limit?'结果 3':'无定义'}</strong></div>
+      <div>从右靠近<strong id="right">x = {a+.5}<br/>结果 {b+.5}</strong></div>
+    </div>
+  </>}
+</figure>
+<style>
+  figure{padding:20px 24px;background:color-mix(in srgb,var(--tint) 60%,var(--paper));border-radius:14px;font-variant-numeric:tabular-nums;font-size:15px}
+  figcaption{font-weight:650;color:var(--blue);display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+  figcaption strong{color:var(--ink);font-size:17px}
+  svg{width:min(100%,490px);margin:6px auto;touch-action:pan-y;cursor:pointer}
+  figure :global(.katex){display:inline-block;font-size:1.08em}
+  label,.controls{display:flex;align-items:center;gap:16px;color:var(--muted)}
+  input{min-width:0;flex:1;height:44px;accent-color:var(--blue);cursor:pointer}
+  output{color:var(--blue);font-weight:600}
+  #gap{min-width:4ch}
+  p{margin-top:8px}
+  .sides{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;color:var(--muted);font-size:14px}
+  .sides strong{display:block;color:var(--blue);white-space:pre-line;font-size:16px;margin-top:3px}
+  .sides div:nth-child(2){border-inline:1px solid var(--line)}
+  .sides div:nth-child(2) strong{color:var(--orange-ink)}
+  @media(max-width:550px){
+    figure{padding:14px 10px;font-size:14px}
+    label,.controls{gap:7px}
+    .sides,.sides strong{font-size:13px}
+    figcaption strong{font-size:15px}
+  }
+</style>
+<script>
+  const domain = document.querySelector<HTMLInputElement>('#input-x');
+  if (domain) {
+    const change = () => {
+      const x = domain.valueAsNumber;
+      document.getElementById('indicator')!.setAttribute('transform','translate('+(200+44*x)+' 0)');
+      const result = x < -2 ? '不能代入。根号内为负数。' :
+        x === 1 ? '不能代入。分母为零。' :
+        '可以代入。根号内为 '+(x+2)+'，分母为 '+(x-1)+'。';
+      document.getElementById('explanation')!.textContent = 'x = '+x+' '+result;
+    };
+    domain.oninput = change;
+    const line = document.querySelector<SVGSVGElement>('figure[data-demo=domain] > svg')!;
+    function choose(event: PointerEvent) {
+      const matrix = line.getScreenCTM();
+      if (!matrix || !domain) return;
+      const location = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+      domain.value = String(Math.round((location.x - 200)/44));
+      change();
+    }
+    line.onpointerdown = e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      line.setPointerCapture(e.pointerId);
+      choose(e);
+    };
+    line.onpointermove = e => { if (line.hasPointerCapture(e.pointerId)) choose(e); };
+    change();
+  }
+  const distance = document.querySelector<HTMLInputElement>('#distance');
+  if (distance) {
+    const limit = distance.closest('figure')?.dataset.demo === 'limit';
+    const a = limit ? 1 : 2;
+    const b = limit ? 2 : 4;
+    const fmt = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+    const change = () => {
+      const gap = [0.5, 0.1, 0.01][distance.valueAsNumber];
+      distance.setAttribute('aria-valuetext',fmt.format(gap));
+      document.getElementById('gap')!.textContent = fmt.format(gap);
+      for (const side of ['left','right']) {
+        const delta = side === 'left' ? -gap : gap;
+        document.getElementById(side)!.textContent = 'x = '+fmt.format(a+delta)+'\n结果 '+fmt.format(b+delta);
+      }
+    };
+    distance.oninput = change;
+    change();
+  }
+</script>

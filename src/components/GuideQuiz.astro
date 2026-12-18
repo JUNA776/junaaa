@@ -1,0 +1,147 @@
+---
+import MathText from './MathText.astro';
+import type { Guide } from '../lib/guides';
+interface Props {
+  checks: NonNullable<Guide['data']['checks']>;
+  sections: { slug:string; text:string }[];
+}
+const { checks, sections } = Astro.props;
+const questions = checks.map(check => {
+  const target = sections.find(h => h.text === check.section);
+  if (!target) throw new Error('自查题找不到对应章节 '+check.section);
+  return { ...check, href: '#'+target.slug };
+});
+---
+<div id="quick-check" class="workshop" hidden>
+  <div class="workshop-top">
+    <h2>基础自查</h2>
+    <span id="quiz-number"></span>
+  </div>
+  <p class="note">自编小题，选完就能看解析。结果只在本页显示，不计入题库和错题本。</p>
+  <progress id="quiz-progress" value="0" max={questions.length} aria-label="已完成的自查题数"></progress>
+  {questions.map(({question,options,answer,explanation,href,section})=>(
+    <div class="quick-question" data-answer={answer} hidden>
+      <h3 tabindex="-1"><MathText text={question}/></h3>
+      <div class="answers">
+        {options.map((option,n)=><button type="button">
+          <b>{'ABC'[n]}</b><MathText text={option}/>
+        </button>)}
+      </div>
+      <div class="feedback" aria-live="polite" aria-atomic="true">
+        <p hidden><strong></strong> <MathText text={explanation}/></p>
+      </div>
+      <a href={href} class="section-link" hidden>补习{section} →</a>
+    </div>
+  ))}
+  <div id="quiz-summary" hidden>
+    <h3 tabindex="-1"></h3>
+    <p></p>
+    <ul></ul>
+  </div>
+  <div class="quiz-controls">
+    <button id="advance" type="button" class="action primary" hidden>下一题 →</button>
+    <button id="restart" type="button" class="reset" hidden>重新自查</button>
+  </div>
+</div>
+<script>
+  const panel = document.querySelector<HTMLElement>('#quick-check')!;
+  const questions = Array.from(panel.querySelectorAll<HTMLElement>('.quick-question'));
+  const summary = panel.querySelector<HTMLElement>('#quiz-summary')!;
+  const next = panel.querySelector<HTMLButtonElement>('#advance')!;
+  const restart = panel.querySelector<HTMLButtonElement>('#restart')!;
+  const counter = panel.querySelector<HTMLElement>('#quiz-number')!;
+  const progress = panel.querySelector<HTMLProgressElement>('progress')!;
+  const missed: HTMLAnchorElement[] = [];
+  let current = 0;
+
+  function show(index: number, focus=true) {
+    current = index;
+    const done = index === questions.length;
+    questions.forEach((q, i) => q.hidden = i !== index);
+    next.hidden = true;
+    summary.hidden = !done;
+    restart.hidden = !done;
+    counter.textContent = done ? '自查完成' : '第 '+(index+1)+' / '+questions.length+' 题';
+    if (done) {
+      summary.querySelector('h3')!.textContent = '答对 '+(index-missed.length)+' / '+index+' 题';
+      summary.querySelector('p')!.textContent = missed.length ? '建议先看下面的段落，再做每节的检查题。' : '这几项基础都掌握了，可以开始第一课。';
+      const list = summary.querySelector('ul')!;
+      list.replaceChildren();
+      for (const link of missed) {
+        const item = document.createElement('li');
+        item.append(link.cloneNode(true));
+        list.append(item);
+      }
+      if (!missed.length) {
+        const item = document.createElement('li');
+        item.append(document.querySelector<HTMLAnchorElement>('.guide-action')!.cloneNode(true));
+        list.append(item);
+      }
+    }
+    if (focus) (done ? summary : questions[index]).querySelector('h3')!.focus();
+  }
+  questions.forEach((row, i) => {
+    const buttons = row.querySelectorAll('button');
+    const answer = Number(row.dataset.answer);
+    buttons.forEach((button,n) => {
+      button.onclick = () => {
+        if (!next.hidden || current !== i) return;
+        buttons.forEach((option,j) => {
+          option.setAttribute('aria-disabled','true');
+          option.tabIndex = -1;
+          if (j === answer) option.classList.add('correct');
+        });
+        const hint = row.querySelector('p')!;
+        hint.querySelector('strong')!.textContent = n === answer ? '答对了。' : '你选了 '+'ABC'[n]+'，正确答案是 '+'ABC'[answer]+'。';
+        if (n !== answer) {
+          button.classList.add('incorrect');
+          const link = row.querySelector('a')!;
+          link.hidden = false;
+          missed.push(link);
+        }
+        hint.hidden = false;
+        progress.value = i+1;
+        next.textContent = i+1 === questions.length ? '查看自查结果 →' : '下一题 →';
+        next.hidden = false;
+      };
+    });
+  });
+  next.onclick = () => show(current + 1);
+  restart.onclick = () => {
+    missed.length = 0;
+    progress.value = 0;
+    for (const row of questions) {
+      for (const button of row.querySelectorAll('button')) {
+        button.removeAttribute('aria-disabled');
+        button.removeAttribute('tabindex');
+        button.classList.remove('correct','incorrect');
+      }
+      row.querySelector('p')!.hidden = row.querySelector('a')!.hidden = true;
+    }
+    show(0);
+  };
+  show(0, false);
+  panel.hidden = false;
+</script>
+<style>
+  progress{width:100%;height:7px;display:block;margin:15px 0 18px;border:none;border-radius:8px;accent-color:var(--blue);background:var(--line);overflow:hidden}
+  progress::-webkit-progress-bar{background:var(--line)}
+  progress::-webkit-progress-value{background:var(--blue);border-radius:8px}
+  .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+  .answers button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;min-height:50px;border:1px solid var(--line);background:var(--paper);border-radius:10px}
+  .answers b{color:var(--muted);font-weight:600}
+  .answers button:not([aria-disabled]):hover{color:var(--blue);border-color:currentColor}
+  .answers [aria-disabled]{cursor:default}
+  .answers .correct{color:light-dark(#10614b,#77ead2);border-color:currentColor}
+  .answers .incorrect{color:var(--orange-ink);border-color:currentColor}
+  .feedback p{margin-top:14px}
+  .reset,.section-link{min-height:44px;padding-block:9px;color:var(--blue);font-weight:600}
+  .section-link:not([hidden]){display:inline-block}
+  .reset:hover{text-decoration:underline}
+  #quiz-summary ul{margin-top:8px}
+  #quiz-summary :global(a:not(.action)){display:inline-block;min-height:44px;padding-block:7px}
+  @media(max-width:500px){
+    .answers{grid-template-columns:1fr;gap:7px}
+    .answers button{min-height:44px;padding:7px 12px}
+  }
+</style>

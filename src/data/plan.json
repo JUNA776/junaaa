@@ -1,0 +1,99 @@
+{
+  "phases": [
+    {
+      "id": "learn",
+      "name": "基础夯实",
+      "goal": "看懂定义和例题，独立完成随堂自测。",
+      "weeks": [
+        {
+          "id": "week-1",
+          "theme": "从定义域到极限",
+          "tasks": [
+            {
+              "id": "learn-domain-composition",
+              "title": "",
+              "module": "函数与极限",
+              "hours": 0.5,
+              "link": "/learn/functions-limits/domain-composition/"
+            },
+            {
+              "id": "learn-one-sided-limits",
+              "title": "",
+              "module": "函数与极限",
+              "hours": 0.5,
+              "link": "/learn/functions-limits/one-sided-limits/"
+            },
+            {
+              "id": "learn-zero-over-zero",
+              "title": "",
+              "module": "函数与极限",
+              "hours": 0.5,
+              "link": "/learn/functions-limits/zero-over-zero/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "name": "强化练习",
+      "goal": "每课练一组题，交卷后对照解题步骤。",
+      "weeks": [
+        {
+          "id": "week-2",
+          "theme": "分课练习",
+          "tasks": [
+            {
+              "id": "train-domain-composition",
+              "title": "",
+              "module": "函数与极限",
+              "hours": 0.25,
+              "link": "/practice/?card=functions-limits/domain-composition"
+            },
+            {
+              "id": "train-one-sided-limits",
+              "title": "",
+              "module": "函数与极限",
+              "hours": 0.25,
+              "link": "/practice/?card=functions-limits/one-sided-limits"
+            },
+            {
+              "id": "train-zero-over-zero",
+              "title": "",
+              "module": "函数与极限",
+              "hours": 0.25,
+              "link": "/practice/?card=functions-limits/zero-over-zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "name": "冲刺复盘",
+      "goal": "独立完成混合练习，再回顾错题和易错点。",
+      "weeks": [
+        {
+          "id": "week-3",
+          "theme": "综合自测",
+          "tasks": [
+            {
+              "id": "review-mix",
+              "title": "",
+              "module": "函数与极限",
+              "hours": 0.25,
+              "link": "/practice/?module=%E5%87%BD%E6%95%B0%E4%B8%8E%E6%9E%81%E9%99%90"
+            },
+            {
+              "id": "review-wrong",
+              "title": "",
+              "module": "函数与极限",
+              "hours": 0.25,
+              "link": "/wrongbook/"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

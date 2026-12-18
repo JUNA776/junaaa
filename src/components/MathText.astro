@@ -1,0 +1,7 @@
+---
+import katex from 'katex';
+interface Props { text: string }
+const parts = Astro.props.text.split('$');
+if (parts.length%2 === 0) throw new Error('请检查题干或选项的公式定界符');
+---
+{parts.map((value,i) => i%2 ? <Fragment set:html={katex.renderToString(value)} /> : value)}

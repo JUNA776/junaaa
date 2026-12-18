@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getExamData, sources, targetYear } from '../data/exam';
+
+const exam = getExamData();
+const { subject, questionTypes, fullScore, durationMinutes, examDate, modules } = exam;
+const count = questionTypes.reduce((sum, item) => sum + item.count, 0);
+const written = questionTypes.filter(q => q.type === '计算题' || q.type === '综合题');
+const writtenScore = written.reduce((sum, item) => sum + item.total, 0);
+const number = new Intl.NumberFormat('zh-CN');
+const id = new Intl.NumberFormat('zh-CN', { minimumIntegerDigits: 2 });
+const formatDate = (date: string, showYear = true) =>
+  new Intl.DateTimeFormat('zh-CN', {
+    year: showYear ? 'numeric' : undefined, month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai',
+  }).format(new Date(date));
+const { paper, rules, book } = sources;
+// 原始署名与出版社不一致，书名和版次照录，署名另附出版信息。
+const bookTitle = exam.reference.match(/《.+$/)?.[0] ?? exam.reference;
+---
+<BaseLayout title={subject+'考情'} description="分年度查阅广东普通专升本高数的参考试卷结构、复习范围和报名节点。">
+  <div class="wrap exam">
+    <div class="intro">
+      <div>
+        <p class="kicker">广东普通专升本</p>
+        <h1>{subject}考情</h1>
+        <p class="status"><strong>{targetYear} 年备考</strong>
+          {examDate ? <>考试日期为 <time datetime={examDate}>{formatDate(examDate)}</time>。</> : '报名和考试时间待核对。'}
+          以下资料仅供规划复习，请以报考当年的文件为准。
+        </p>
+      </div>
+      <a class="action" href={sources.authority}>广东省教育考试院 <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <div class="overview">
+      <section id="paper" aria-labelledby="paper-title">
+        <div class="heading">
+          <h2 id="paper-title">试卷结构</h2>
+          <span class="tag">{paper.year} 年参考</span>
+        </div>
+        <div class="metrics">
+          <div><b>{number.format(fullScore)}</b> 分满分</div>
+          <div><b>{number.format(durationMinutes)}</b> 分钟</div>
+          <div><b>{number.format(count)}</b> 道题</div>
+        </div>
+        <div class="bar" aria-hidden="true">
+          {questionTypes.map(q => <span style={{ flexGrow: q.total }} />)}
+        </div>
+        <table>
+          <caption class="sr-only">{paper.year} 年{subject}各题型题数与分值</caption>
+          <thead><tr><th scope="col">题型</th><th scope="col">题数</th><th scope="col">每题</th><th scope="col">小计</th></tr></thead>
+          <tbody>
+            {questionTypes.map(q => (
+              <tr>
+                <th scope="row">{q.type}</th>
+                <td>{number.format(q.count)}</td>
+                <td>{q.pointsEach === null ? '分值不一' : number.format(q.pointsEach)+' 分'}</td>
+                <td>{number.format(q.total)} 分</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="tip">{written.map(q => q.type).join('和')}合计 <strong>{number.format(writtenScore)} 分</strong>。练习时，试着独立写完每一步再对照解析。</p>
+      </section>
+
+      <section id="dates" aria-labelledby="dates-title">
+        <div class="heading">
+          <h2 id="dates-title">报名时间线</h2>
+          <span class="tag">{rules.year} 年参考</span>
+        </div>
+        <p class="muted">仅适用于 {rules.year} 年招生，时间为北京时间。</p>
+        <ol class="timeline">
+          {exam.timeline.map(item => (
+            <li>
+              <h3>{item.event}</h3>
+              <p><time datetime={item.date}>{formatDate(item.date, false)}</time> {item.note}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="muted">预报名开始时刻和报名流程见招生规定第二部分，考试安排见第三部分。</p>
+        <a class="reference" href={rules.url}>{rules.year} 年招生规定（高校转载）<span aria-hidden="true">↗</span></a>
+      </section>
+    </div>
+
+    <section id="modules" aria-labelledby="modules-title">
+      <div class="heading">
+        <h2 id="modules-title">复习范围</h2>
+        <span class="tag">{paper.year} 年参考</span>
+      </div>
+      <p class="muted">共 {number.format(modules.length)} 个模块，按章节顺序排列。刚开始复习时，可以先从“{modules[0]}”入手。</p>
+      <ol class="modules">
+        {modules.map((name, index) => <li><span aria-hidden="true">{id.format(index+1)}</span>{name}</li>)}
+      </ol>
+      <div class="book"><strong>参考教材</strong><span>{bookTitle}</span><a href={book.url}>查看出版信息 <span aria-hidden="true">↗</span></a></div>
+    </section>
+
+    <section class="sources" id="sources" aria-labelledby="source-title">
+      <div class="heading">
+        <h2 id="source-title">资料来源</h2>
+        <span>核对日期 <time datetime={sources.reviewed}>{formatDate(sources.reviewed)}</time></span>
+      </div>
+      <ul>
+        <li><a href={paper.url}>{paper.year} 年{paper.label} <span aria-hidden="true">↗</span></a><span>培训机构整理，用于题型、分值和复习范围参考。</span></li>
+        <li><a href={rules.url}>{rules.year} 年{rules.label} <span aria-hidden="true">↗</span></a><span>用于核对该年度报名与缴费节点。</span></li>
+        <li><a href={book.url}>{book.label} <span aria-hidden="true">↗</span></a><span>原始资料署名为“数学科学系”，出版社标注为“同济大学数学科学学院”。</span></li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .exam{padding-block:clamp(32px,4vw,60px);font-variant-numeric:tabular-nums;line-height:1.7;overflow-wrap:anywhere}
+  .intro,.heading,.book,.metrics{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .intro,.heading{justify-content:space-between}
+  .intro{margin-bottom:30px;gap:18px}
+  .kicker{display:flex;align-items:center;gap:12px;color:var(--blue);font-weight:650;letter-spacing:.08em;font-size:15px}
+  .kicker:before{content:'';width:28px;height:3px;border-radius:6px;background:var(--orange)}
+  h1,h2,h3{font-weight:700;text-wrap:balance;line-height:1.35;scroll-margin-top:24px}
+  h1{margin-block:8px 12px;font-size:clamp(31px,4vw,44px)}
+  h2{font-size:clamp(20px,2vw,24px)}
+  .status,.muted,.metrics,.tip,.sources{color:var(--muted)}
+  .status strong{color:var(--ink);margin-right:8px}
+  a{touch-action:manipulation;-webkit-tap-highlight-color:var(--tint)}
+  a:not(.action){display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--blue);font-weight:550}
+  a:not(.action):hover{text-decoration:underline;text-underline-offset:4px}
+  .action span,.reference span{font-size:20px}
+  .overview{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;margin-bottom:22px}
+  section{min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:clamp(22px,2.4vw,34px);box-shadow:var(--shadow);scroll-margin-top:20px}
+  .tag{font-weight:600;font-size:14px;color:var(--blue);background:var(--tint);border-radius:8px;padding:4px 11px}
+  .metrics{margin-block:17px 12px;gap:0;font-size:15px}
+  .metrics div{line-height:1.3;white-space:nowrap}
+  .metrics div+div{border-left:1px solid var(--line);margin-left:5%;padding-left:5%}
+  b{font-size:clamp(24px,2.7vw,34px);color:var(--ink);margin-right:3px}
+  .bar{display:flex;gap:3px;border-radius:6px;overflow:hidden;margin:18px 0 12px}
+  .bar span{height:11px}
+  .bar span:nth-child(1),tr:nth-child(1) th:before{background:light-dark(#78aaf7,#497bc7)}
+  .bar span:nth-child(2),tr:nth-child(2) th:before{background:light-dark(#278c87,#5ec5c6)}
+  .bar span:nth-child(3),tr:nth-child(3) th:before{background:var(--blue)}
+  .bar span:nth-child(4),tr:nth-child(4) th:before{background:var(--orange)}
+  table{width:100%;font-size:15px}
+  th,td{text-align:right;padding-block:9px;border-bottom:1px solid var(--line);font-weight:450}
+  th:first-child{text-align:left}
+  thead th{font-size:14px;color:var(--muted)}
+  tbody th:before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:10px}
+  td:last-child{font-weight:650}
+  .tip,.muted{font-size:15px;margin-top:16px}
+  .tip strong{color:var(--blue)}
+  #dates{display:flex;flex-direction:column;align-items:flex-start}
+  #dates .heading{width:100%}
+  .timeline{margin:30px 0 8px 6px}
+  .timeline li{position:relative;padding-left:25px}
+  .timeline li:first-child{padding-bottom:32px}
+  .timeline li:first-child:after{content:'';position:absolute;top:11px;left:0;height:100%;border-left:2px solid var(--line)}
+  .timeline li:before{content:'';position:absolute;top:5px;left:-5px;height:12px;width:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 5px var(--tint);z-index:1}
+  .timeline li:last-child:before{background:var(--orange);box-shadow:0 0 0 5px color-mix(in srgb,var(--orange) 15%,transparent)}
+  .timeline p{margin-top:7px;font-size:clamp(16px,1.5vw,20px);font-weight:550}
+  .timeline h3{font-weight:500;color:var(--muted);font-size:15px}
+  .reference{margin-top:auto;padding-top:14px;font-size:15px}
+  .modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px;margin-block:20px}
+  .modules li{display:flex;gap:16px;align-items:baseline;padding-block:14px;border-top:1px solid var(--line)}
+  .modules span{font-size:14px;color:var(--blue);font-weight:650}
+  .book{background:var(--page);border-radius:var(--corner);padding:6px 18px;font-size:15px}
+  .book a{margin-left:auto}
+  .sources{padding:10px 2px 0;background:none;border:none;box-shadow:none;margin-top:28px;font-size:14px}
+  .sources h2{color:var(--ink);font-size:19px}
+  .sources .heading{padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .sources li{display:flex;align-items:center;gap:18px}
+  .sources li a{width:360px;flex-shrink:0}
+  @media(max-width:940px){
+    .overview{grid-template-columns:1fr}
+    .timeline{display:grid;grid-template-columns:1fr 1fr;width:100%}
+    .timeline li:first-child{padding-bottom:0}
+    .timeline li:first-child:after{display:none}
+    .modules{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .sources li{align-items:flex-start;flex-direction:column;gap:0;margin-bottom:12px}
+    .sources li a{width:auto}
+  }
+  @media(max-width:620px){
+    .intro{gap:14px;margin-bottom:20px}
+    .action{font-size:14px;min-height:44px;padding-inline:14px}
+    .overview{gap:16px;margin-bottom:16px}
+    section{padding:18px 16px;border-radius:14px}
+    .status,.muted,.tip,.modules{font-size:14px}
+    .heading{gap:6px}
+    .tag{font-size:13px;padding:3px 8px}
+    .metrics{justify-content:space-between;font-size:13px}
+    .metrics div+div{margin-left:0;padding-left:5%}
+    b{font-size:22px;margin:0}
+    table,thead th{font-size:14px}
+    th:nth-child(2),td:nth-child(2){text-align:center}
+    th:last-child,td:last-child{width:21%}
+    tbody th:before{width:8px;height:8px;margin-right:6px}
+    .timeline{display:block;margin-top:22px}
+    .timeline li:first-child{padding-bottom:22px}
+    .timeline li:first-child:after{display:block}
+    .modules{grid-template-columns:1fr;margin-block:12px}
+    .modules li{padding:10px 0}
+    .book{padding:14px 12px 4px;font-size:14px;gap:4px}
+    .book a{margin-left:0}
+  }
+  @media(max-width:360px){
+    .metrics div+div{border:0;padding-left:0}
+    .metrics b{font-size:20px}
+    table,thead th{font-size:13px}
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+import { renderToString as math } from 'katex';
+interface Props { demo: 'chain' | 'primitive' | 'substitution' | 'accumulation' }
+const { demo } = Astro.props;
+const innerFunctions = [
+  ['2x+1', '2'],
+  ['x^2+1', '2x'],
+  ['\\sin x', '\\cos x'],
+];
+---
+{demo === 'chain' || demo === 'substitution' ? <>
+  <p>{demo === 'chain' ? '对立方求导，先写出外层的导数，再乘内层的导数。' : '把内层导数和微分一起换掉，再对新变量积分。'}</p>
+  <fieldset>
+    <legend class="sr-only">选择内层函数</legend>
+    {innerFunctions.map(([inner],i) =>
+      <label>
+        <input type="radio" name="inner" value={i} checked={i===0} autocomplete="off"/>
+        <span set:html={math('u='+inner)}/>
+      </label>
+    )}
+  </fieldset>
+  <div aria-live="polite" aria-atomic="true">
+    {innerFunctions.map(([u,du],i) => (
+      <div class="equation" hidden={i!==0}>
+        {demo === 'chain' ? <>
+          <p>外层导数 <span set:html={math('3u^2')}/>，内层导数 <span set:html={math("u'="+du)}/>。</p>
+          <span set:html={math("y=("+u+")^3")} />
+          <strong set:html={math("y'=3("+u+")^2\\cdot "+du)}/>
+        </> : <>
+          <p>取 <span set:html={math('\\mathrm du='+du+'\\,\\mathrm dx')}/>，换元后只需积 <span set:html={math('3u^2')}/>。</p>
+          <span set:html={math('\\int 3('+u+')^2\\cdot '+du+'\\,\\mathrm dx')} />
+          <span set:html={math('=\\int 3u^2\\,\\mathrm du')} />
+          <strong set:html={math('=('+u+')^3+C')}/>
+        </>}
+      </div>
+    ))}
+  </div>
+</> : demo === 'primitive' ? <>
+  <p>实线是 <span set:html={math('F(x)=x^2+C')}/>，虚线是 <span set:html={math('y=x^2')}/>。观察 <span set:html={math('x=1')}/> 处的橙色切线。</p>
+  <svg viewBox="0 0 360 198" aria-hidden="true">
+    <path d="M20 138H340l-5-4m5 4-5 4M180 185V8l-4 5m4-5 4 5" class="axis"/>
+    <path d="M60 66Q180 210 300 66" stroke="var(--muted)" stroke-dasharray="5 4" fill="none" stroke-width="2"/>
+    <path d="M240 64V162" class="axis" stroke-dasharray="3 3"/>
+    <g id="translated" transform="translate(0 -18)">
+      <path d="M60 66Q180 210 300 66" stroke="var(--blue)" stroke-width="3" fill="none"/>
+      <path d="M200 144L300 84" stroke="var(--orange)" stroke-width="3"/>
+      <circle cx="240" cy="120" r="4.5" fill="var(--orange)" stroke="var(--paper)" stroke-width="1.5"/>
+    </g>
+    <text x="344" y="143">x</text><text x="190" y="15">y</text>
+    <text x="166" y="154">0</text><text x="236" y="181">1</text>
+  </svg>
+  <label class="slide">积分常数 C<input name="constant" id="constant" autocomplete="off" type="range" min="-2" max="2" step="1" value="1"/></label>
+  <output for="constant" id="offset" aria-live="polite">C = 1，F(1) = 2。切线斜率始终为 2。</output>
+</> : <>
+  <p>沿 <span set:html={math('y=x')}/> 从 <span set:html={math('-1')}/> 积到 <span set:html={math('b')}/>。橙色部分在横轴下方，蓝色部分在横轴上方。</p>
+  <svg viewBox="0 0 360 190" aria-hidden="true">
+    <path id="negative" d="M38 118V167L130 118Z" fill="var(--orange)" fill-opacity=".36"/>
+    <path id="positive" d="M130 118L314 20V118Z" fill="var(--blue)" fill-opacity=".22"/>
+    <path d="M13 118H340l-5-4m5 4-5 4M130 179V8l-4 5m4-5 4 5M38 118V167" class="axis"/>
+    <path d="M38 167L314 20" stroke="var(--blue)" stroke-width="3"/>
+    <g id="upper" transform="translate(314 20)">
+      <path id="bound" d="M0 0V98" stroke="var(--ink)" stroke-dasharray="4 3" stroke-width="1.8"/>
+      <circle r="4.8" fill="var(--blue)" stroke="var(--paper)" stroke-width="1.5"/>
+      <text x="6" y="-6">b</text>
+    </g>
+    <text x="344" y="122">x</text><text x="139" y="16">y</text>
+    <text x="16" y="112">−1</text><text x="133" y="137">0</text>
+    <text x="218" y="137">1</text><text x="310" y="137">2</text>
+  </svg>
+  <label class="slide">积分上限 b<input name="limit-b" id="limit-b" autocomplete="off" type="range" min="-1" max="2" step="0.5" value="2"/></label>
+  <output for="limit-b" id="areas" aria-live="polite">b = 2，定积分为 1.5，几何面积为 2.5。</output>
+</>}
+<style>
+  p{margin-top:8px}
+  fieldset{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px;min-width:0}
+  label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+  fieldset label{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding-inline:12px}
+  fieldset label:has(:checked){color:var(--blue);border-color:var(--blue)}
+  fieldset label:has(:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
+  .equation:not([hidden]){display:grid;gap:8px;background:var(--paper);padding:12px 14px;border-radius:10px}
+  .equation p{margin:0;color:var(--muted)}
+  .equation strong,output{color:var(--blue);font-weight:650}
+  svg{display:block;width:min(100%,410px);margin:8px auto 0}
+  .axis{stroke:var(--muted);stroke-width:1.4;fill:none}
+  text{fill:var(--ink);font-size:15px}
+  input{accent-color:var(--blue);cursor:pointer}
+  .slide input{flex:1;min-width:0;height:44px}
+  @media(max-width:420px){
+    fieldset label{flex:1 1 100%}
+    .equation:not([hidden]){padding:10px;font-size:14px}
+  }
+</style>
+<script>
+  const radios = document.querySelectorAll<HTMLInputElement>('input[name="inner"]');
+  const equations = document.querySelectorAll<HTMLElement>('.equation');
+  function chooseInner() {
+    radios.forEach((radio,i)=>{equations[i].hidden = !radio.checked;});
+  }
+  radios.forEach(radio=>radio.onchange=chooseInner);
+  chooseInner();
+
+  const constant = document.querySelector<HTMLInputElement>('#constant');
+  if (constant) {
+    const draw = () => {
+      const c = constant.valueAsNumber;
+      document.getElementById('translated')!.setAttribute('transform','translate(0 '+(-18*c)+')');
+      document.getElementById('offset')!.textContent = 'C = '+c+'，F(1) = '+(1+c)+'。切线斜率始终为 2。';
+    };
+    constant.oninput = draw;
+    draw();
+  }
+
+  const bound = document.querySelector<HTMLInputElement>('#limit-b');
+  if (bound) {
+    const draw = () => {
+      const b = bound.valueAsNumber;
+      // 以 (130,118) 为原点。负半轴只涂到 min(b,0)，正半轴从 0 开始。
+      const px = (x:number)=>130+92*x;
+      const py = (x:number)=>118-49*x;
+      const left = Math.min(b,0), right = Math.max(b,0);
+      const setPath = (id:string,path:string)=>document.getElementById(id)!.setAttribute('d',path);
+      setPath('negative','M38 118V167L'+px(left)+' '+py(left)+'V118Z');
+      setPath('positive','M130 118L'+px(right)+' '+py(right)+'V118Z');
+      document.getElementById('upper')!.setAttribute('transform','translate('+px(b)+' '+py(b)+')');
+      setPath('bound','M0 0V'+(49*b));
+      const negative = (left*left-1)/2, positive = right*right/2;
+      document.getElementById('areas')!.textContent = 'b = '+b+'，定积分为 '+(negative+positive)+'，几何面积为 '+(positive-negative)+'。';
+    };
+    bound.oninput = draw;
+    draw();
+  }
+</script>

@@ -1,0 +1,85 @@
+.search-page {
+  max-width: 790px;
+  padding-block: clamp(32px, 6vw, 70px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.search-page h1 {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 750;
+  line-height: 1.35;
+}
+.search-page :is(a, button, select, input) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: var(--tint);
+}
+.search-form {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.search-form :is(input, select) {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+}
+.search-form input {
+  flex: 1 1 14em;
+  min-width: 0;
+}
+.search-form input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.search-form :is(input, select):hover { border-color: var(--blue) }
+.search-form button { min-height: 48px }
+#search-suggestions, .missing-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 16px;
+}
+#search-suggestions { color: var(--muted); font-size: 14px }
+#search-suggestions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 9px;
+  border-radius: 8px;
+  color: var(--blue);
+  font-weight: 600;
+}
+#search-suggestions a:hover { background: var(--tint) }
+#search-status, .missing-message { margin-top: 20px; color: var(--muted) }
+#search-results { display: grid; gap: 12px; margin-top: 14px }
+.search-result a {
+  display: block;
+  padding: 15px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.search-result a:hover { border-color: var(--blue) }
+.search-result h2 { font-size: 18px; font-weight: 700; line-height: 1.5 }
+.search-result a:hover h2 { color: var(--blue) }
+.search-result :is(p, .search-category) { color: var(--muted); font-size: 14px }
+.search-result p { margin-top: 6px }
+.search-result .search-category { display: block; margin-bottom: 4px }
+.search-result mark { background: var(--tint); color: var(--blue); border-radius: 3px }
+#search-more { margin-top: 16px }
+#search-more[hidden] { display: none }
+.missing-page { padding-top: clamp(42px, 8vw, 110px) }
+.missing-code { color: var(--blue); font-weight: 700; margin-bottom: 8px }
+@media (max-width: 590px) {
+  .search-form input { flex-basis: 100% }
+  .missing-page .search-form input { flex-basis: 11em }
+  #search-suggestions { gap: 2px 5px }
+  #search-suggestions a { padding-inline: 6px }
+}

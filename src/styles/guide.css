@@ -1,0 +1,40 @@
+.guide-reader [hidden]{display:none}
+.guide-reader .crumbs b{font-weight:500}
+.guide-reader article{min-width:0}
+.guide-reader .lesson-body a{font-weight:550;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--blue) 45%,transparent);text-underline-offset:4px}
+.guide-reader .lesson-body a:hover{text-decoration-color:currentColor}
+.guide-reader .lesson-body blockquote{margin:18px 0;border-left:4px solid var(--orange);padding:6px 18px;background:color-mix(in srgb,var(--orange) 8%,var(--paper));border-radius:0 12px 12px 0}
+.guide-reader .lesson-body blockquote strong{color:var(--orange-ink)}
+.guide-reader .lesson-body details{margin-block:14px}
+.guide-reader .lesson-body h2:before{flex-shrink:0}
+.guide-reader .guide-toc a,.guide-reader .outline-small a{display:flex;align-items:center;min-height:44px;gap:12px}
+.guide-reader .guide-toc a span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.guide-reader .outline-small{display:none;margin-top:16px;border-block:1px solid var(--line);font-size:15px}
+.guide-reader .outline-small summary{padding-block:10px;font-weight:650;cursor:pointer;list-style:revert;min-height:44px}
+.guide-reader .outline-small summary:hover{color:var(--blue)}
+.guide-reader .return-quiz{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px}
+.guide-reader:has(#quick-check[hidden]) .return-quiz{display:none}
+.guide-reader .workshop{scroll-margin-top:16px;margin-top:24px;padding:20px 24px;border-radius:14px;background:color-mix(in srgb,var(--tint) 65%,var(--paper));font-variant-numeric:tabular-nums}
+.guide-reader .workshop-top{display:flex;align-items:center;gap:6px 16px;justify-content:space-between;flex-wrap:wrap}
+.guide-reader .workshop-top h2{font-size:19px}
+.guide-reader .workshop-top span{font-weight:650;color:var(--blue);font-size:14px}
+.guide-reader .workshop .note{font-size:14px;line-height:1.8;color:var(--muted);margin-top:6px}
+.guide-reader .workshop .note a{font-weight:600;text-underline-offset:4px;text-decoration:underline}
+.guide-reader .workshop h3{font-size:17px;line-height:1.9;font-weight:600}
+.guide-reader .workshop .katex{font-size:1.13em}
+.guide-reader .workshop .action{width:auto;min-height:44px;font-size:15px;margin-top:12px}
+.guide-reader .workshop label{touch-action:manipulation}
+.guide-reader .workshop button:focus-visible,.guide-reader summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media(min-width:1001px) and (min-height:700px){
+  .guide-reader aside{position:sticky;top:20px}
+}
+@media(max-width:1000px){
+  .guide-reader aside{display:none}
+  .guide-reader .outline-small{display:block}
+}
+@media(max-width:600px){
+  .guide-reader .workshop{padding:16px 14px;margin-top:16px}
+  .guide-reader .workshop h3{font-size:16px}
+  .guide-reader .workshop .action{width:100%}
+  .guide-reader .lesson-body p,.guide-reader .lesson-body li{line-height:1.95}
+}

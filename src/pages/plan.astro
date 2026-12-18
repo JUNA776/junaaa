@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StudyHead from '../components/StudyHead.astro';
+import PlanArt from '../components/PlanArt.astro';
+import { getCards, number } from '../lib/knowledge';
+import { taskName } from '../lib/task-name';
+import { phases, tasks, minutes } from '../lib/stats';
+
+const cards = await getCards();
+const weeks = phases.flatMap(phase=>phase.weeks);
+if (new Set(tasks.map(t=>t.id)).size !== tasks.length) throw new Error('任务 ID 重复');
+---
+<BaseLayout title="学习计划" description="按基础、强化、冲刺三个阶段安排高数学习，勾选任务、每日打卡，备份个人学习进度。">
+  <div class="wrap study" id="plan">
+    <StudyHead />
+    <div class="study-grid">
+      <div class="plan-path">
+        <section class="plan-summary">
+          <PlanArt/>
+          <div class="summary-inner">
+            <p id="stage-label">当前阶段</p>
+            <h2 id="stage-title">{phases[0].name}</h2>
+            <div class="finish-line"><span>计划总进度</span><strong id="amount" aria-live="polite"></strong></div>
+            <progress id="overall" aria-label="计划总进度" max={tasks.length} value="0"></progress>
+            <a id="next-task" href="#timeline"></a>
+          </div>
+        </section>
+        <div class="path-heading" id="timeline"><h2>阶段任务</h2><span>勾选完成，点笔图标改名</span><a class="guide-link" href="/guide/plan/">按时间安排今天的任务 →</a></div>
+        <ol class="stages">
+          {phases.map((phase,i)=>
+            <li class="stage" data-phase={phase.id}>
+              <span class="stage-index">{number.format(i+1)}</span>
+              <section class="study-panel">
+                <div class="panel-caption">
+                  <h3>{phase.name}</h3><span class="stage-badge"></span><span class="stage-count"></span>
+                </div>
+                <p>{phase.goal}</p>
+                {phase.weeks.map(week=>
+                  <div class="study-week">
+                    <h4>第 {weeks.indexOf(week)+1} 周 · {week.theme}</h4>
+                    {week.tasks.map(task=>{
+                      const name = taskName(task, cards);
+                      return <div class="task-row" data-id={task.id} data-default={name}>
+                        <label>
+                          <input type="checkbox" name={task.id} autocomplete="off"/>
+                          <span>{name}</span>
+                        </label>
+                        <button type="button" class="rename" aria-label="编辑任务标题" title="编辑任务标题">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4m-2-6a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5Z"/></svg>
+                        </button>
+                        <span class="estimate">约 {minutes(task)} 分钟</span>
+                        <a href={task.link}>{task.link.startsWith('/learn/')?'去学习':task.link==='/wrongbook/'?'去复盘':'去练习'} →</a>
+                      </div>
+                    })}
+                  </div>
+                )}
+              </section>
+            </li>
+          )}
+        </ol>
+      </div>
+      <aside class="plan-side">
+        <section class="study-panel check-panel" id="checkin">
+          <div class="panel-caption"><h2>学习日历</h2><span class="period">最近 30 天</span></div>
+          <p id="date-range"></p>
+          <div class="weekdays" aria-hidden="true">{['一','二','三','四','五','六','日'].map(s=><span>{s}</span>)}</div>
+          <ol id="dates" aria-label="最近 30 天的学习和打卡记录"></ol>
+          <div class="calendar-key"><span>已学习</span><span>已打卡</span><span>今天</span></div>
+          <div class="study-days">
+            <p>连续打卡 <strong id="streak">0</strong> 天</p>
+            <p>累计学习 <strong id="days">0</strong> 天</p>
+          </div>
+          <button type="button" id="sign" class="action primary">今天打卡</button>
+          <p class="note">完成任务或交卷会留下学习记录。手动打卡计入连续天数，按北京时间更新。</p>
+          <p role="status" id="sign-status"></p>
+        </section>
+        <section class="study-panel backup">
+          <h2>进度备份</h2>
+          <p>任务、打卡、练习和书签保存在当前浏览器。换设备前可导出 JSON 文件。</p>
+          <div class="backup-actions">
+            <button type="button" id="export-data" class="action">导出 JSON</button>
+            <button type="button" id="import-data" class="action">导入 JSON</button>
+            <input type="file" hidden accept=".json,application/json" id="backup-file" name="backup" aria-label="选择进度备份"/>
+          </div>
+          <p role="status" id="backup-status"></p>
+        </section>
+      </aside>
+    </div>
+    <dialog aria-labelledby="edit-label" id="task-editor">
+      <form>
+        <h2 id="edit-label">编辑任务标题</h2>
+        <label>任务名称<input type="text" maxlength="80" autocomplete="off" name="title" id="task-title"/></label>
+        <p>清空后保存即可恢复默认名称。</p>
+        <div><button type="button" class="action" id="cancel">取消</button>
+          <button type="submit" class="action primary">保存</button></div>
+      </form>
+    </dialog>
+  </div>
+</BaseLayout>
+<script>
+  import '../lib/plan';
+</script>

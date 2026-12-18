@@ -1,0 +1,35 @@
+{
+  "name": "qingxi-math",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "validate:exam": "jiti scripts/validate-exam.ts",
+    "test": "jiti scripts/test-exam.ts && jiti scripts/test-practice.ts && jiti scripts/test-study.ts && jiti scripts/test-guides.ts",
+    "check": "jiti scripts/validate-exam.ts && astro check",
+    "build": "jiti scripts/validate-exam.ts && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.16.0",
+    "katex": "^0.16.22",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^20.19.43",
+    "jiti": "^2.7.0",
+    "pagefind": "^1.6.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.3"
+  }
+}

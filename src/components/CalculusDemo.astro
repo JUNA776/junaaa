@@ -1,0 +1,142 @@
+---
+import { renderToString } from 'katex';
+interface Props { demo: 'continuity' | 'secant' | 'rules' }
+const { demo } = Astro.props;
+const continuity = demo === 'continuity';
+const origin = continuity ? 100 : 80;
+const unit = continuity ? 60 : 100;
+const operations = [
+  ['相加', "(u+v)'=u'+v'", '6+1=7'],
+  ['相减', "(u-v)'=u'-v'", '6-1=5'],
+  ['相乘', "(uv)'=u'v+uv'", '6\\times4+9\\times1=33'],
+  ['相除', "\\left(\\frac uv\\right)'=\\frac{u'v-uv'}{v^2}", '\\frac{6\\times4-9\\times1}{4^2}=\\frac{15}{16}'],
+];
+---
+{demo === 'rules' ? <>
+  <p>设 <span set:html={renderToString('u=x^2,\\ v=x+1')} />，比较四种组合在 <span set:html={renderToString('x=3')} /> 处的导数。</p>
+  <div class="values">
+    {['u(3)=9',"u'(3)=6",'v(3)=4',"v'(3)=1"].map(value => <span set:html={renderToString(value)} />)}
+  </div>
+  <fieldset>
+    <legend class="sr-only">选择运算</legend>
+    {operations.map(([name],i) => (
+      <label><input type="radio" name="operation" value={i} checked={i===2} autocomplete="off"/>{name}</label>
+    ))}
+  </fieldset>
+  <div aria-live="polite" aria-atomic="true">
+    {operations.map(([,rule,result],i) => (
+      <div class="rule" hidden={i!==2}>
+        <span set:html={renderToString(rule)} />
+        <span set:html={renderToString(result)} />
+      </div>
+    ))}
+  </div>
+</> : (
+  <div class="experiment">
+    <svg viewBox="0 0 320 192" aria-hidden="true" fill="none">
+      <g stroke="var(--line)">
+        {[1,2,3,4].map(y => <path d={'M10 '+(164-36*y)+'h300'} />)}
+        {[-1,1,2,3].filter(x=>origin+unit*x>0 && origin+unit*x<310).map(x => <path d={'M'+(origin+unit*x)+' 8v168'} />)}
+      </g>
+      <g stroke="var(--muted)" stroke-width="1.2">
+        <path d="M10 164H311l-5-4m5 4-5 4"/>
+        <path d={'M'+origin+' 176V7l-4 5m4-5 4 5'}/>
+      </g>
+      <g fill="var(--muted)" text-anchor="middle" font-size="13">
+        {[0,1,2].map(x=><text x={origin+unit*x} y="184">{x}</text>)}
+        {[1,2,3,4].map(y=><text x={origin-12} y={169-36*y}>{y}</text>)}
+        <text x="309" y="184">x</text><text x={origin+12} y="15">y</text>
+      </g>
+      {continuity ? <>
+        <path d="M16 178.4L304 5.6" stroke="var(--blue)" stroke-width="3"/>
+        <path d="M100 92H160V164" stroke="var(--blue)" stroke-dasharray="4 4"/>
+        <circle cx="160" cy="92" r="6" stroke="var(--blue)" stroke-width="2.5" fill="var(--paper)" />
+        <circle id="point-value" cx="160" cy="56" r="5.5" fill="var(--orange)" stroke="var(--paper)" stroke-width="1.5"/>
+      </> : <>
+        <path d="M10 146.36 Q150 216.92 290 5.24" stroke="var(--blue)" stroke-width="3"/>
+        <path d="M110 178.4L310 34.4" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4"/>
+        <line id="secant" x1="130" y1="182" x2="310" y2="-12.4" stroke="var(--orange-ink)" stroke-width="2.5"/>
+        <circle cx="180" cy="128" r="5" fill="var(--blue)" stroke="var(--paper)" stroke-width="1.5"/>
+        <circle id="moving-point" cx="280" cy="20" r="5.5" fill="var(--orange)" stroke="var(--paper)" stroke-width="1.5"/>
+      </>}
+    </svg>
+    <div>
+      {continuity ? <>
+        <p>当 <span set:html={renderToString('x \\ne 1')} /> 时，<span set:html={renderToString('f(x)=x+1')} />。两侧都趋于 2，橙点表示 f(1)。</p>
+        <label for="point-height">调整 f(1) 的值</label>
+        <input id="point-height" name="point-height" type="range" min="0" max="4" step="1" value="3"/>
+        <output for="point-height" aria-live="polite">f(1) = 3，与极限 2 不同，函数不连续。</output>
+      </> : <>
+        <p>在 <span set:html={renderToString('y=x^2')} /> 上固定点 (1, 1)。橙线是割线，虚线是切线。</p>
+        <label for="increment">调整横坐标的变化量 h</label>
+        <input id="increment" name="increment" type="range" min="-1" max="1" step="0.1" value="1"/>
+        <output for="increment" aria-live="polite">h = 1，割线斜率为 2 + h = 3。</output>
+      </>}
+    </div>
+  </div>
+)}
+<style>
+  .experiment{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:20px;margin-top:12px}
+  svg,.rule{width:100%;background:var(--paper);border-radius:10px}
+  p{margin-block:8px;text-wrap:pretty}
+  p span{display:inline-block}
+  label{color:var(--muted)}
+  input[type=range]{width:100%;display:block;height:44px;accent-color:var(--blue);cursor:pointer}
+  output{display:block;min-height:3.7em;color:var(--blue);font-weight:600}
+  .values,fieldset{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:12px 0}
+  fieldset label{position:relative;display:grid;place-items:center;min-height:44px;cursor:pointer;border:1px solid var(--line);border-radius:9px;background:var(--paper);touch-action:manipulation}
+  fieldset label:has(:checked){background:var(--blue);color:var(--paper);font-weight:700}
+  fieldset label:hover{border-color:var(--blue)}
+  fieldset label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+  input[type=radio]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  .rule:not([hidden]){display:flex;align-items:center;justify-content:space-evenly;gap:8px 18px;flex-wrap:wrap;padding:14px 8px;min-height:78px}
+  .rule span:last-child{color:var(--blue)}
+  .rule :global(.katex){font-size:1.2em}
+  @media(max-width:660px){
+    .experiment{grid-template-columns:minmax(0,1fr);gap:4px}
+    svg{max-width:320px;margin:auto}
+    .values{grid-template-columns:repeat(2,1fr)}
+    .rule:not([hidden]){flex-direction:column;min-height:110px}
+  }
+</style>
+<script>
+  const point = document.querySelector<HTMLInputElement>('#point-height');
+  if (point) {
+    const change = () => {
+      const value = point.valueAsNumber;
+      document.querySelector('#point-value')!.setAttribute('cy', String(164 - 36*value));
+      document.querySelector('output[for="point-height"]')!.textContent = 'f(1) = ' + value +
+        (value === 2 ? '，与极限相等，函数在这里连续。' : '，与极限 2 不同，函数不连续。');
+    };
+    point.oninput = change;
+    change();
+  }
+  const increment = document.querySelector<HTMLInputElement>('#increment');
+  if (increment) {
+    const moving = document.querySelector('#moving-point')!;
+    const line = document.querySelector('#secant')!;
+    const fmt = new Intl.NumberFormat('zh-CN', {maximumFractionDigits:1});
+    const change = () => {
+      const h = increment.valueAsNumber;
+      // 绘图区的原点为 (80,164)，每单位横向 100 像素，纵向 36 像素。
+      moving.setAttribute('cx',String(80+100*(1+h)));
+      moving.setAttribute('cy',String(164-36*(1+h)**2));
+      for (const el of [moving,line]) el.setAttribute('visibility', h ? 'visible' : 'hidden');
+      // 割线过 (1,1)，斜率 2+h。h 为零时只保留切线，避免将差商写成 0/0。
+      line.setAttribute('x1',String(180-150/(2+h)));
+      line.setAttribute('y2',String(128-36*1.3*(2+h)));
+      document.querySelector('output[for="increment"]')!.textContent = h
+        ? 'h = '+fmt.format(h)+'，割线斜率为 2 + h = '+fmt.format(2+h)+'。'
+        : 'h = 0 时差商无定义。两侧靠近 0 时，斜率都趋于 2。';
+    };
+    increment.oninput = change;
+    change();
+  }
+  const operations = document.querySelectorAll<HTMLInputElement>('input[name=operation]');
+  const results = document.querySelectorAll<HTMLElement>('[data-demo=rules] .rule');
+  for (const input of operations) {
+    const select = () => results.forEach((result,i) => result.hidden = i !== Number(input.value));
+    input.onchange = select;
+    if (input.checked) select();
+  }
+</script>

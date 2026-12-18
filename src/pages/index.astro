@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Tangent from '../components/Tangent.astro';
+import { demoURL } from '../navigation';
+import { siteDescription } from '../data/site';
+---
+<BaseLayout title="广东普通专升本高等数学" description={siteDescription}>
+  <section class="hero flex flex-1 items-center">
+    <div class="wrap hero-body">
+      <div class="intro">
+        <div class="eyebrow flex items-center gap-3">广东普通专升本 · 高等数学</div>
+        <h1>看懂曲线，<br/>学会<span>微积分<svg viewBox="0 0 210 18" preserveAspectRatio="none" aria-hidden="true"><path d="M2 13Q87-4 206 6Q211 7 206 10Q102 6 5 17Z" fill="var(--orange)" /></svg></span>。</h1>
+        <p>拖动曲线上的橙色点，观察切线的斜率如何变化，直观理解导数的含义。</p>
+        <div class="buttons flex flex-wrap gap-4">
+          <button id="play" class="action primary" aria-controls="plot">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M6 4L19 12 6 20Z" fill="currentColor"/></svg>
+            <span>播放演示</span>
+          </button>
+          <a class="action" href={demoURL}>公式示例
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+      <Tangent />
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .hero{background:radial-gradient(ellipse 45% 65% at 75% 50%,color-mix(in srgb,var(--curve) 7%,transparent),transparent)}
+  .hero-body{display:grid;grid-template-columns:43% 55%;gap:2%;align-items:center;padding-block:clamp(28px,calc(50vh - 350px),96px)}
+  .eyebrow{color:var(--blue);font-weight:650;letter-spacing:.08em;font-size:15px}
+  .eyebrow:before{content:'';width:28px;height:3px;border-radius:6px;background:var(--orange)}
+  h1{font-size:clamp(45px,5.12vw,74px);font-weight:800;line-height:1.24;letter-spacing:.01em;margin:22px 0 30px}
+  h1 span{position:relative;color:var(--blue);white-space:nowrap}
+  h1 svg{position:absolute;bottom:-.12em;left:-1%;width:103%;height:.22em}
+  .intro p{font-size:clamp(16px,1.32vw,19px);max-width:22em;line-height:1.9;color:var(--muted);text-wrap:pretty}
+  .buttons{margin-top:34px}
+  @media(max-width:950px){.buttons{gap:10px}.action{padding-inline:15px}}
+  @media(max-width:760px),(max-width:980px) and (orientation:portrait){
+    .hero{background:radial-gradient(ellipse 90% 45% at 50% 74%,color-mix(in srgb,var(--curve) 7%,transparent),transparent)}
+    .hero-body{display:flex;flex-direction:column;gap:26px;padding-block:38px}
+    .intro{width:min(100%,540px)}
+    h1{font-size:clamp(38px,10.7vw,52px);margin:14px 0 19px}
+    .eyebrow{font-size:13px}
+    .intro p{max-width:26em;line-height:1.75}
+    .buttons{margin-top:21px}
+    .action{min-height:46px;padding-inline:clamp(10px,4vw,20px)}
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<svg viewBox="0 0 300 162" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <g opacity=".13">
+    {Array.from({length: 16},(_,i)=><path d={'M'+(20*i)+' 0v162M0 '+(20*i)+'h300'} />)}
+  </g>
+  <g stroke-width="2.5">
+    <path d="M52 53h12m-6-6v12M244 110h10m-5-5v10"/>
+    <path d="M64 105q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8ZM229 27q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9Z" fill="var(--orange)" stroke="var(--orange)"/>
+    {id === 'basics' ? <>
+      <g transform="rotate(-9 146 80)">
+        <rect x="99" y="32" width="94" height="105" rx="7" fill="currentColor"/>
+        <rect x="99" y="26" width="90" height="105" rx="7" fill="var(--paper)"/>
+        <path d="M113 27v104M94 43h10m-10 16h10m-10 16h10m-10 16h10m-10 16h10" />
+        <path d="M127 68h42M127 52h28M127 84h32M127 100h20" opacity=".5"/>
+      </g>
+      <g transform="rotate(35 190 88)">
+        <path d="M182 40h16v87l-8 16-8-16z" fill="var(--paper)"/>
+        <path d="M182 51h16v75h-16z" fill="var(--orange)"/>
+        <path d="M187 136h6l-3 7z" fill="currentColor"/>
+      </g>
+    </> : id === 'plan' ? <>
+      <g transform="rotate(5 150 80)">
+        <rect x="90" y="42" width="126" height="94" rx="10" fill="currentColor"/>
+        <rect x="86" y="36" width="126" height="94" rx="10" fill="var(--paper)"/>
+        <path d="M86 61h126M108 27v17m40-17v17m40-17v17" stroke-width="5"/>
+        <path d="M104 110h20V96h23V82h25V71h21" stroke-width="3"/>
+        {[[124,96],[147,82],[172,71]].map(([x,y])=><circle cx={x} cy={y} r="5" fill="var(--paper)"/>)}
+      </g>
+      <circle cx="206" cy="111" r="24" fill="var(--orange)" stroke="var(--paper)" stroke-width="4"/>
+      <path d="M206 98v13l10 6" stroke="#4b310f" stroke-width="3"/>
+    </> : <>
+      <rect x="88" y="40" width="96" height="95" rx="9" transform="rotate(-11 136 87)" fill="currentColor" fill-opacity=".15"/>
+      <g transform="rotate(7 148 80)">
+        <rect x="107" y="26" width="98" height="102" rx="8" fill="var(--paper)"/>
+        <path d="M122 46l12 12m0-12-12 12" stroke="var(--orange)" stroke-width="4"/>
+        <path d="M146 52h40M146 75h28M146 98h40" opacity=".6"/>
+        <path d="M121 74l5 6 10-12m-15 29 5 6 10-12" stroke-width="3.5"/>
+      </g>
+      <path d="M176 117a25 25 0 1 0 17-29l-9 5m2-14-2 14 14 2" stroke="var(--orange)" stroke-width="6"/>
+    </>}
+  </g>
+</svg>
+<style>
+  svg{width:100%;height:100%;display:block}
+</style>

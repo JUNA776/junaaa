@@ -1,0 +1,67 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideQuiz from '../../components/GuideQuiz.astro';
+import GuideSession from '../../components/GuideSession.astro';
+import GuideReview from '../../components/GuideReview.astro';
+import { getGuides, guideURL } from '../../lib/guides';
+import { number } from '../../lib/knowledge';
+import 'katex/dist/katex.min.css';
+import '../../styles/lesson.css';
+import '../../styles/guide.css';
+
+export async function getStaticPaths() {
+  const guides = await getGuides();
+  return guides.map(guide => ({
+    params: {slug:guide.id},
+    props: {
+      guide,
+      others: guides.filter(g => g.id !== guide.id).map(g => ({url:guideURL(g.id), title:g.data.topic})),
+    },
+  }));
+}
+const { guide, others } = Astro.props;
+const { data, id } = guide;
+const { Content, headings } = await render(guide);
+const sections = headings.filter(h => h.depth === 2);
+const date = new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeZone:'Asia/Shanghai'}).format(data.updated);
+---
+<BaseLayout title={data.title} description={data.summary} updated={data.updated}>
+  <div class="wrap reader guide-reader">
+    <div class="crumbs">
+      <a href="/guide/">← 备考指南</a> / <b aria-current="page">{data.topic}</b>
+    </div>
+    <div class="columns">
+      <article>
+        <div class="lesson-index">指南 {number.format(data.order)} <span>更新于 <time datetime={data.updated.toISOString().slice(0,10)}>{date}</time></span></div>
+        <h1>{data.title}</h1>
+        <p class="lead">{data.summary}</p>
+        {data.checks && <GuideQuiz checks={data.checks} sections={sections} />}
+        {id === 'plan' && <GuideSession />}
+        {id === 'review' && <GuideReview />}
+        <noscript><p>启用 JavaScript 可使用互动工具，也可以直接阅读下面的内容。</p></noscript>
+        <details class="outline-small">
+          <summary>本篇目录</summary>
+          {sections.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+        </details>
+        <div class="lesson-body"><Content /></div>
+        {data.checks && <a class="return-quiz" href="#quick-check">回到基础自查 ↑</a>}
+        <a href={data.action.href} class="action primary guide-action">{data.action.title} →</a>
+        <div class="adjacent">
+          {others.map(item=><a href={item.url}>继续阅读<span>{item.title} →</span></a>)}
+        </div>
+      </article>
+      <aside>
+        <h2>本篇目录</h2>
+        <ol class="guide-toc">
+          {sections.map((h,i)=><li><a href={'#'+h.slug}><span>{number.format(i+1)}</span>{h.text}</a></li>)}
+        </ol>
+        <div class="related">
+          <h2>其他备考指南</h2>
+          {others.map(item=><a href={item.url}>{item.title} →</a>)}
+        </div>
+        <a class="action" href="/learn/">查看学习路径 →</a>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

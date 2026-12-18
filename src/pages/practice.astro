@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExerciseBank from '../components/ExerciseBank.astro';
+import { getCards, modules, difficulty } from '../lib/knowledge';
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('exercises');
+const cards = (await getCards()).filter(c => all.some(q => q.data.card === c.id));
+const available = modules.filter(m => cards.some(c => c.data.module === m));
+---
+<BaseLayout title="题库练习" description="按知识卡或难度练习高数单选题，交卷后查看分步解答并复习错题。">
+  <div class="wrap trainer">
+    <div class="trainer-head">
+      <div>
+        <p class="eyebrow">广东普通专升本 · 高等数学</p>
+        <h1>题库练习</h1>
+      </div>
+      <a class="action" href="/wrongbook/">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M11 8h5M11 12h3"/></svg>
+        错题本 <span id="wrong-count">0</span>
+      </a>
+    </div>
+    <div class="picker">
+      <label>模块<select name="module" autocomplete="off">
+        <option value="">全部模块</option>
+        {available.map(m => <option>{m}</option>)}
+      </select></label>
+      <label>知识卡<select name="card" autocomplete="off">
+        <option value="">全部知识卡</option>
+        {cards.map(c => <option value={c.id} data-module={c.data.module}>{c.data.title}</option>)}
+      </select></label>
+      <label>难度<select name="difficulty" autocomplete="off">
+        <option value="">全部难度</option>
+        {Object.entries(difficulty).map(([key, title]) => <option value={key}>{title}</option>)}
+      </select></label>
+    </div>
+    <ExerciseBank />
+    <div class="session-line">
+      <h2 id="round" tabindex="-1">单选练习</h2>
+      <p id="round-info"></p>
+      <a id="all-practice" href="/practice/" hidden>返回整组练习 →</a>
+    </div>
+    <div class="work-area">
+      <aside class="sheet" aria-label="答题卡">
+        <div class="sheet-title"><h2>答题卡</h2><strong id="answered" aria-live="polite"></strong></div>
+        <div id="jumps"></div>
+        <p id="notice" role="status"></p>
+        <button type="button" class="action primary" id="submit">提交答案</button>
+        <p class="sheet-tip">交卷后查看分步解析，答错的题会自动收入错题本。</p>
+        <a id="to-book" href="/wrongbook/" hidden>查看错题本 →</a>
+      </aside>
+      <section aria-label="本组题目">
+        <div id="questions"></div>
+        <button type="button" class="action primary" id="end-action">提交答案</button>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  import '../lib/practice';
+</script>
