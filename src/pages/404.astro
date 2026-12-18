@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/search.css';
 ---
@@ -7,14 +8,14 @@ import '../styles/search.css';
     <p class="missing-code">404</p>
     <h1>页面未找到</h1>
     <p class="missing-message">试着搜索相关的知识点、练习或公式。</p>
-    <form class="search-form" role="search" aria-label="查找学习内容" action="/search/" method="get">
+    <form class="search-form" role="search" aria-label="查找学习内容" action={sitePath('/search/')} method="get">
       <label class="sr-only" for="missing-query">搜索关键词</label>
       <input id="missing-query" name="q" type="search" autocomplete="off" maxlength="80" placeholder="如定义域或有理化…"/>
       <button class="action primary" type="submit">搜索</button>
     </form>
     <div class="missing-links">
-      <a href="/" class="action">返回首页</a>
-      <a href="/learn/" class="action">查看学习路径</a>
+      <a href={sitePath('/')} class="action">返回首页</a>
+      <a href={sitePath('/learn/')} class="action">查看学习路径</a>
     </div>
   </div>
 </BaseLayout>

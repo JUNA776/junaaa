@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import StudyHead from '../components/StudyHead.astro';
@@ -22,7 +23,7 @@ const pairs = exercises.map(q=>[q.id,q.data.module]);
         <ol>
           {modules.map((name,i)=>
             <li data-module={name}>
-              <a href={'/learn/#module-'+(i+1)}><span>{number.format(i+1)}</span>{name}</a>
+              <a href={sitePath('/learn/#module-'+(i+1))}><span>{number.format(i+1)}</span>{name}</a>
               <progress aria-label={name+'任务完成度'} max="100" value="0"></progress>
               <span class="score"></span>
             </li>
@@ -35,13 +36,13 @@ const pairs = exercises.map(q=>[q.id,q.data.module]);
           <p>按错题本中的题数列出最多 3 个模块，同一题只计一次。</p>
           <ol id="weak-list"></ol>
           <p id="no-wrong">暂无可统计的错题。</p>
-          <a class="action" href="/wrongbook/">打开错题本 →</a>
+          <a class="action" href={sitePath('/wrongbook/')}>打开错题本 →</a>
         </section>
         <section class="study-panel practice-info">
           <h2>练习记录</h2>
           <p id="practice-count"></p>
           <p>每次提交都计入统计，包括重做。</p>
-          <a href="/practice/" class="action primary">去做练习 →</a>
+          <a href={sitePath('/practice/')} class="action primary">去做练习 →</a>
         </section>
       </aside>
     </div>

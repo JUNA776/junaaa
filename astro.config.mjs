@@ -5,14 +5,27 @@ import rehypeKatex from 'rehype-katex';
 import sitemap from '@astrojs/sitemap';
 import searchIndex from './scripts/pagefind.mjs';
 
-const site = process.env.SITE_URL || 'http://127.0.0.1:4321';
+const deployment = new URL(process.env.SITE_URL || 'http://127.0.0.1:4321/');
+const base = deployment.pathname.replace(/\/+$/, '') + '/';
+
+// Markdown 内的链接与 Astro 模板使用相同的部署目录。保留外链与本页锚点。
+function projectLinks() {
+  function visit(node) {
+    if (['link', 'definition', 'image'].includes(node.type) && /^\/(?!\/)/.test(node.url)) {
+      node.url = base + node.url.slice(1);
+    }
+    node.children?.forEach(visit);
+  }
+  return visit;
+}
 const excluded = new Set(['/search/', '/404/', '/404.html', '/progress/', '/wrongbook/', '/math-demo']);
 
 export default defineConfig({
   output: 'static',
-  site,
+  site: deployment.origin,
+  base,
   markdown: {
-    remarkPlugins: [remarkMath],
+    remarkPlugins: [remarkMath, projectLinks],
     rehypePlugins: [rehypeKatex],
   },
   vite: {
@@ -22,7 +35,7 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   integrations: [sitemap({
-    filter: (url) => !excluded.has(new URL(url).pathname),
+    filter: (url) => !excluded.has(new URL(url).pathname.slice(base.length - 1)),
   }), searchIndex(), {
     name: 'qingxi-math-preview',
     hooks: {

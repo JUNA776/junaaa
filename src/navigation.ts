@@ -1,3 +1,4 @@
+import { sitePath } from './lib/paths';
 export const navigation = [
   { slug: '', title: '首页' },
   { slug: 'exam', title: '考情' },
@@ -8,4 +9,4 @@ export const navigation = [
   { slug: 'formulas', title: '公式' },
 ];
 
-export const demoURL = import.meta.env.DEV ? '/math-demo' : '/tangent/';
+export const demoURL = sitePath(import.meta.env.DEV ? '/math-demo' : '/tangent/');

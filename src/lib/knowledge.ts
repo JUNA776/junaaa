@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getExamData } from '../data/exam';
 
@@ -5,7 +6,7 @@ export type Card = CollectionEntry<'knowledge'>;
 export const modules = getExamData().modules;
 export const difficulty = { 1: '入门', 2: '基础', 3: '进阶' };
 export const number = new Intl.NumberFormat('zh-CN', { minimumIntegerDigits: 2 });
-export const cardURL = (id: string) => '/learn/' + id + '/';
+export const cardURL = (id: string) => sitePath('/learn/' + id + '/');
 
 function validateSections(id: string, md: string) {
   const sections = Array.from(md.matchAll(/^## (.+)$/gm), m => m[1].trim());

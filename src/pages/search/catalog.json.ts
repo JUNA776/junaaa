@@ -1,3 +1,4 @@
+import { sitePath } from '../../lib/paths';
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { siteDescription } from '../../data/site';
@@ -29,7 +30,7 @@ export const GET: APIRoute = async () => {
     ['曲线上一点的切线斜率', '/tangent/', '从抛物线上的割线斜率推导切线斜率，直观理解导数。'],
   ];
   const records: SearchDocument[] = pages.map(([title, url, description]) =>
-    ({ title, url, description, kind: 'page', content: '' }));
+    ({ title, url: sitePath(url), description, kind: 'page', content: '' }));
   for (const { id, data, body } of guides) {
     records.push({
       title: data.title,
@@ -65,7 +66,7 @@ export const GET: APIRoute = async () => {
       title: data.tags.join(' · '),
       description: [data.module, difficulty[data.difficulty] + '单选题'].join(' · '),
       content: searchableText(data.module + ' ' + data.question),
-      url: '/practice/?question=' + encodeURIComponent(id),
+      url: sitePath('/practice/?question=' + encodeURIComponent(id)),
       kind: 'exercise',
     });
   }

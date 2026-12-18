@@ -2,6 +2,19 @@
 
 广东普通专升本高等数学个人学习站。P8 第三批完成后，共有 3 篇备考指南、10 张知识卡、50 道自编单选题和 20 条速查公式。站点还提供考情、错题本、计划、打卡、双栏打印和中文站内搜索。
 
+## P9 自动部署
+
+[正式站点](https://juna776.github.io/junaaa/) · [代码仓库](https://github.com/JUNA776/junaaa) · [部署记录](https://github.com/JUNA776/junaaa/actions/workflows/deploy.yml) · [Pages 设置](https://github.com/JUNA776/junaaa/settings/pages)
+
+首次启用时在仓库 Settings → Pages → Build and deployment 中将 Source 设为 **GitHub Actions**。仓库已经包含[工作流](.github/workflows/deploy.yml)，无需另选模板。以后每次推送到 `main` 都会自动构建。单独修改本地文件或推送其他分支不会发布。
+
+1. GitHub Actions 在 Ubuntu 上使用 Node 24 和 Astro 官方构建动作。按锁文件执行 `npm ci` 后运行 `npm test`、`npm run check`、`npm run build` 和 `python3 scripts/verify-pages.py`。验证脚本只需要 Python 3.9 以上的标准库。
+2. 工作流根据仓库名称生成 `SITE_URL`。Astro 从中提取域名和子路径。Markdown 链接继续从 `/` 开始写。模板和浏览器脚本用 [sitePath](src/lib/paths.ts) 处理站内路径，不要重复添加仓库名。
+3. 检查通过后，部署任务只发布 `dist/`。有失败时打开部署记录查看失败步骤。若是首次启用 Pages 前就触发了工作流，选好发布源后在该次运行中点 **Re-run failed jobs**。修复内容错误后，正常提交并推送到 `main` 即可重新部署。
+4. 上线后试开[求导课](https://juna776.github.io/junaaa/learn/derivatives/rules/)，从课程进入练习，在[搜索](https://juna776.github.io/junaaa/search/?q=有理化)中查看公式和题目。站点不包含开发页、个人复核清单和本地学习记录。
+
+本地预览和正式站点各自保存学习记录。如需迁移，先从[本机计划页](http://127.0.0.1:4321/plan/)导出 JSON，再从[线上计划页](https://juna776.github.io/junaaa/plan/)导入。导入会覆盖目标站点已有的学习记录，请先备份。
+
 ## 在这台 Windows 电脑上打开
 
 双击 [start.cmd](start.cmd) 启动开发预览。它优先使用本机 Codex 自带的 Node，找不到时使用系统 Node。窗口中会显示本地地址，默认是 [首页](http://127.0.0.1:4321/)。如果预览已在运行，直接访问原地址即可。关闭对应窗口或按 Ctrl+C 可停止预览。
@@ -62,14 +75,16 @@
 
 每页包含独立标题、摘要、Open Graph 和 Twitter Card。知识卡附带 Article 结构化数据。构建同时生成 `sitemap-index.xml`、`robots.txt`、`rss.xml` 和 `404.html`。RSS 随知识卡和备考指南更新。搜索页、学习进度和错题本使用 `noindex`。
 
-绝对地址默认基于本地预览地址。发布构建时把 `SITE_URL` 设置为正式站点域名。Windows PowerShell 可这样指定。
+本地开发默认使用根目录。在单独的 PowerShell 窗口中模拟部署时，`SITE_URL` 应包含项目子路径。
 
 ```powershell
-$env:SITE_URL = 'https://example.org'
+$env:SITE_URL = 'https://juna776.github.io/junaaa/'
 npm run build
+python scripts/verify-pages.py
+npm run preview -- --port 4322
 ```
 
-构建后运行 `npm run preview` 可检查 Pagefind 索引和爬取文件。四个页面的本机 Lighthouse 结果见 [P7 验收记录](docs/P7-验收.md)。
+预览地址为 [http://127.0.0.1:4322/junaaa/](http://127.0.0.1:4322/junaaa/)，可检查 Pagefind 索引和爬取文件。四个页面的本机 Lighthouse 结果见 [P7 验收记录](docs/P7-验收.md)。
 
 ## P6 公式速查
 

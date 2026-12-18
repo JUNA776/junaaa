@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import { getCards } from '../lib/knowledge';
 import { tasks } from '../lib/stats';
 import { taskName } from '../lib/task-name';
@@ -22,11 +23,11 @@ const names = tasks.map(task => taskName(task, cards));
     <p id="suggestion"></p>
     <ol>
       {tasks.map((task,i)=><li data-default={names[i]} hidden>
-        <a href={task.link}><span>{names[i]}</span><strong></strong></a>
+        <a href={sitePath(task.link)}><span>{names[i]}</span><strong></strong></a>
       </li>)}
     </ol>
   </div>
-  <p class="note">这里只读取本机计划。完成任务后，请回到<a href="/plan/#timeline">阶段任务</a>勾选。</p>
+  <p class="note">这里只读取本机计划。完成任务后，请回到<a href={sitePath('/plan/#timeline')}>阶段任务</a>勾选。</p>
 </div>
 <script>
   import { getProgress, getTitles, isTemporary } from '../lib/storage';

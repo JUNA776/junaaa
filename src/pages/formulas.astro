@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MathText from '../components/MathText.astro';
 import { render } from 'astro:content';
@@ -60,7 +61,7 @@ const total = groups.reduce((sum,g)=>sum+g.entries.length,0);
                     </dl>
                     <div class="ref-sample"><strong>例</strong><div><Content /></div></div>
                     {data.card && <a class="ref-related" href={cardURL(data.card)}>查看分步讲解 →</a>}
-                    {id==='power-rule' && <a class="ref-related" href="/tangent/">看切线斜率推导 →</a>}
+                    {id==='power-rule' && <a class="ref-related" href={sitePath('/tangent/')}>看切线斜率推导 →</a>}
                   </article>
                 );
               })}

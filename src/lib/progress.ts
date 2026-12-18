@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 import { el, studyState, sync } from './study';
 import { getPractice } from './storage';
 import { moduleStats, weakest, accuracy } from './stats';
@@ -26,7 +27,7 @@ sync(() => {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.textContent = name;
-    link.href = '/practice/?module='+encodeURIComponent(name);
+    link.href = sitePath('/practice/?module=' + encodeURIComponent(name));
     link.title = '练习这个模块';
     item.append(link,count+' 道');
     return item;

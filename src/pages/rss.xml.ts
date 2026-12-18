@@ -1,3 +1,4 @@
+import { sitePath } from '../lib/paths';
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { siteName, siteDescription } from '../data/site';
@@ -13,7 +14,7 @@ export const GET: APIRoute = async ({ site }) => {
   return rss({
     title: siteName + '知识卡与备考指南',
     description: siteDescription,
-    site: site!,
+    site: new URL(sitePath('/'), site),
     items: items.map(({ data, link, category }) => ({
       title: data.title,
       description: data.summary,

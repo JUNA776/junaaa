@@ -1,7 +1,8 @@
+import { sitePath } from './paths';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Guide = CollectionEntry<'guides'>;
-export const guideURL = (id: string) => '/guide/' + id + '/';
+export const guideURL = (id: string) => sitePath('/guide/' + id + '/');
 
 export async function getGuides() {
   const entries = await getCollection('guides');

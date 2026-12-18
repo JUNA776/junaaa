@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../lib/paths';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GuideQuiz from '../../components/GuideQuiz.astro';
@@ -29,7 +30,7 @@ const date = new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeZone:'Asia/Sh
 <BaseLayout title={data.title} description={data.summary} updated={data.updated}>
   <div class="wrap reader guide-reader">
     <div class="crumbs">
-      <a href="/guide/">← 备考指南</a> / <b aria-current="page">{data.topic}</b>
+      <a href={sitePath('/guide/')}>← 备考指南</a> / <b aria-current="page">{data.topic}</b>
     </div>
     <div class="columns">
       <article>
@@ -46,7 +47,7 @@ const date = new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeZone:'Asia/Sh
         </details>
         <div class="lesson-body"><Content /></div>
         {data.checks && <a class="return-quiz" href="#quick-check">回到基础自查 ↑</a>}
-        <a href={data.action.href} class="action primary guide-action">{data.action.title} →</a>
+        <a href={sitePath(data.action.href)} class="action primary guide-action">{data.action.title} →</a>
         <div class="adjacent">
           {others.map(item=><a href={item.url}>继续阅读<span>{item.title} →</span></a>)}
         </div>
@@ -60,7 +61,7 @@ const date = new Intl.DateTimeFormat('zh-CN',{dateStyle:'long',timeZone:'Asia/Sh
           <h2>其他备考指南</h2>
           {others.map(item=><a href={item.url}>{item.title} →</a>)}
         </div>
-        <a class="action" href="/learn/">查看学习路径 →</a>
+        <a class="action" href={sitePath('/learn/')}>查看学习路径 →</a>
       </aside>
     </div>
   </div>

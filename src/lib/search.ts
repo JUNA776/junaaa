@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 import { searchLabels, type SearchDocument, type SearchKind } from './search-types';
 
 interface SearchHit {
@@ -8,6 +9,7 @@ interface SearchHit {
 }
 
 interface Pagefind {
+  options(options: { baseUrl: string }): Promise<void>;
   search(query: string, options?: { filters: { kind: SearchKind } }): Promise<{
     results: Array<{ data: () => Promise<{ url: string; meta: Omit<SearchHit, 'url'> }> }>;
   }>;
@@ -28,7 +30,7 @@ let request = 0;
 let timer = 0;
 
 async function searchCatalog(query: string, kind?: SearchKind) {
-  catalog ??= fetch('/search/catalog.json').then(response => {
+  catalog ??= fetch(sitePath('/search/catalog.json')).then(response => {
     if (!response.ok) throw new Error('无法读取索引');
     return response.json() as Promise<SearchDocument[]>;
   }).catch(error => {
@@ -51,8 +53,12 @@ async function searchCatalog(query: string, kind?: SearchKind) {
 async function find(query: string, kind?: SearchKind): Promise<Array<() => Promise<SearchHit>>> {
   if (import.meta.env.PROD) {
     try {
-      const path = '/pagefind/pagefind.js';
-      pagefind ??= import(/* @vite-ignore */ path) as Promise<Pagefind>;
+      const path = sitePath('/pagefind/pagefind.js');
+      // 索引里的链接已含项目路径，只让 Pagefind 推断索引资源的位置。
+      pagefind ??= import(/* @vite-ignore */ path).then(async (api: Pagefind) => {
+        await api.options({ baseUrl: '/' });
+        return api;
+      });
       const { results } = await (await pagefind).search(query, kind ? { filters: { kind } } : undefined);
       if (results.length) return results.map(({ data }) => async () => {
         const result = await data();

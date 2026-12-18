@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ExerciseBank from '../components/ExerciseBank.astro';
 ---
@@ -7,8 +8,8 @@ import ExerciseBank from '../components/ExerciseBank.astro';
     <div class="trainer-head">
       <div><p class="eyebrow">题库练习 · 本机记录</p><h1>错题本</h1></div>
       <div class="flex flex-wrap items-center gap-4">
-        <a class="guide-link" href="/guide/review/">怎样判断错因？</a>
-        <a class="action" href="/practice/">返回题库 →</a>
+        <a class="guide-link" href={sitePath('/guide/review/')}>怎样判断错因？</a>
+        <a class="action" href={sitePath('/practice/')}>返回题库 →</a>
       </div>
     </div>
     <ExerciseBank book />
@@ -18,7 +19,7 @@ import ExerciseBank from '../components/ExerciseBank.astro';
     <div id="empty" hidden>
       <h2>暂时没有错题</h2>
       <p>完成一组练习后，答错的题会出现在这里。</p>
-      <a class="action primary" href="/practice/">去做练习 →</a>
+      <a class="action primary" href={sitePath('/practice/')}>去做练习 →</a>
     </div>
     <div class="clear-line">
       <p>记录只保存在当前浏览器。重做答对后，仍可保留题目继续复习。</p>

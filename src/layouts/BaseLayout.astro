@@ -1,11 +1,12 @@
 ---
+import { basePath, sitePath } from '../lib/paths';
 import '../styles/site.css';
 import { navigation } from '../navigation';
 import SiteMeta from '../components/SiteMeta.astro';
 
 interface Props { title: string; description: string; noindex?: boolean; updated?: Date }
 const { title, description, updated, noindex = false } = Astro.props;
-const current = Astro.url.pathname.split('/')[1];
+const current = Astro.url.pathname.slice(basePath.length).split('/')[1];
 const active = current === 'math-demo' || current === 'tangent' ? 'formulas' : current === 'wrongbook' ? 'practice'
   : current === 'progress' ? 'plan' : current;
 ---
@@ -15,7 +16,7 @@ const active = current === 'math-demo' || current === 'tangent' ? 'formulas' : c
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f9fbff" />
-    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="icon" href={sitePath('/mark.svg')} type="image/svg+xml" />
     <SiteMeta {title} {description} {updated} noindex={noindex || current === 'math-demo'} />
     <script is:inline>
       try {
@@ -28,17 +29,17 @@ const active = current === 'math-demo' || current === 'tangent' ? 'formulas' : c
     <a href="#content" class="skip">跳到正文</a>
     <header>
       <div class="wrap head">
-        <a href="/" class="brand" translate="no">
-          <img src="/mark.svg" width="38" height="38" alt="" />
+        <a href={sitePath('/')} class="brand" translate="no">
+          <img src={sitePath('/mark.svg')} width="38" height="38" alt="" />
           <span>青习<span>高数</span></span>
         </a>
         <nav id="nav" aria-label="主导航">
           {navigation.map(({slug, title}) => (
-            <a href={slug ? '/' + slug + '/' : '/'} aria-current={slug === active ? 'page' : undefined}>{title}</a>
+            <a href={sitePath(slug ? '/' + slug + '/' : '/')} aria-current={slug === active ? 'page' : undefined}>{title}</a>
           ))}
         </nav>
         <div class="tools flex gap-2">
-          <a class="site-search-link" href="/search/" aria-current={current === 'search' ? 'page' : undefined} aria-label="站内搜索">搜索</a>
+          <a class="site-search-link" href={sitePath('/search/')} aria-current={current === 'search' ? 'page' : undefined} aria-label="站内搜索">搜索</a>
           <button id="theme" class="icon" aria-label="切换明暗主题">
             <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2a9.1 9.1 0 1 0 11.1 11.1Z"/></svg>
             <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -54,7 +55,7 @@ const active = current === 'math-demo' || current === 'tangent' ? 'formulas' : c
       <div class="wrap flex flex-wrap items-center justify-between gap-3">
         <span>青习高数 <span class="mx-2" aria-hidden="true">·</span> 广东普通专升本</span>
         <div class="footer-tools">
-          <a href="/rss.xml">RSS 订阅</a>
+          <a href={sitePath('/rss.xml')}>RSS 订阅</a>
           <button id="system" title="恢复跟随系统的外观">跟随系统</button>
         </div>
       </div>

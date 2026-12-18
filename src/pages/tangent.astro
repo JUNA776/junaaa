@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getEntry, render } from 'astro:content';
 import 'katex/dist/katex.min.css';
@@ -8,12 +9,12 @@ const { Content } = await render(example);
 ---
 <BaseLayout title="切线斜率的公式示例" description="通过割线斜率的极限，理解抛物线上一点的切线斜率。">
   <article class="content-page">
-    <a href="/">← 返回曲线演示</a>
+    <a href={sitePath('/')}>← 返回曲线演示</a>
     <div class="mt-7 font-semibold text-[var(--orange-ink)]">公式示例</div>
     <Content />
-    <p><a href="/learn/derivatives/definition/">学导数的定义，试写切线方程 →</a></p>
-    <p><a href="/formulas/#derivatives">查看求导公式 →</a></p>
-    <a class="action primary mt-5" href="/">回到图上试一试</a>
+    <p><a href={sitePath('/learn/derivatives/definition/')}>学导数的定义，试写切线方程 →</a></p>
+    <p><a href={sitePath('/formulas/#derivatives')}>查看求导公式 →</a></p>
+    <a class="action primary mt-5" href={sitePath('/')}>回到图上试一试</a>
   </article>
 </BaseLayout>
 <style>

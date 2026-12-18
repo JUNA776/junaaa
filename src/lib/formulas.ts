@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 import { getCollection } from 'astro:content';
 import { modules, getCards } from './knowledge';
 
@@ -7,7 +8,7 @@ const anchors = new Map([
   [modules[4], 'definite-integrals'],
 ]);
 
-export const formulaURL = (id:string) => '/formulas/#formula-' + id;
+export const formulaURL = (id:string) => sitePath('/formulas/#formula-' + id);
 
 export async function formulaGroups() {
   const formulas = await getCollection('formulas');

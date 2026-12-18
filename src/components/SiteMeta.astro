@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/paths';
 import { siteName } from '../data/site';
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
 const { title, description, noindex = false, updated } = Astro.props;
 const fullTitle = title + ' · ' + siteName;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const cover = new URL('/social-cover.png', Astro.site);
+const cover = new URL(sitePath('/social-cover.png'), Astro.site);
 const alt = '青习高数，广东普通专升本数学学习站';
 const article = updated && {
   '@context': 'https://schema.org',
@@ -21,8 +22,8 @@ const article = updated && {
   inLanguage: 'zh-CN',
   image: [cover.href],
   dateModified: updated.toISOString(),
-  author: { '@type': 'Organization', name: siteName, url: Astro.site?.href },
-  publisher: { '@type': 'Organization', name: siteName, url: Astro.site?.href },
+  author: { '@type': 'Organization', name: siteName, url: new URL(sitePath('/'), Astro.site).href },
+  publisher: { '@type': 'Organization', name: siteName, url: new URL(sitePath('/'), Astro.site).href },
 };
 ---
 <title>{fullTitle}</title>
@@ -44,5 +45,5 @@ const article = updated && {
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={cover} />
 <meta name="twitter:image:alt" content={alt} />
-<link rel="alternate" type="application/rss+xml" title={siteName + '知识卡与备考指南'} href="/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title={siteName + '知识卡与备考指南'} href={sitePath('/rss.xml')} />
 {article && <script type="application/ld+json" set:html={JSON.stringify(article).replaceAll('<', '\\u003c')} />}

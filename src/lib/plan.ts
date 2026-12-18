@@ -1,3 +1,4 @@
+import { sitePath } from './paths';
 import { getProgress, setProgress, getCheckins, setCheckins, getTitles, setTitles, recordStudy, isTemporary } from './storage';
 import { phases, today } from './stats';
 import { el, studyState, sync } from './study';
@@ -28,7 +29,7 @@ const refresh = sync(() => {
     stage.querySelector('.stage-count')!.textContent = done+' / '+total+' 项';
   });
   const next = el<HTMLAnchorElement>('#next-task');
-  next.href = plan.next?.link ?? '/progress/';
+  next.href = sitePath(plan.next?.link ?? '/progress/');
   next.textContent = '查看学习进度 →';
   for (const row of rows) {
     const id = row.dataset.id!;
